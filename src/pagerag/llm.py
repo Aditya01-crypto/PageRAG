@@ -50,7 +50,7 @@ async def ask_llm(context,sources,client:AsyncClient,query:str,c_limit:int,t_lim
     if response.status_code ==200:
         response_data=response.json()
         prompt_result = extract_gemini_response(response_data)
-        return QueryResponse(answer=prompt_result,sources=sources,question=query)
+        return QueryResponse(answer=prompt_result,sources=sources,question=query,context=context)
     else:
         raise HTTPException(status_code=response.status_code,detail=f"{response.text}")
 
@@ -81,4 +81,4 @@ async def event_generator(context,sources,client:AsyncClient,query:str,chunk_lim
                 except json.JSONDecodeError:
                     continue
     response_payload= QueryResponse(answer=accumulated_text,sources=sources,question=query)
-    yield f"data: {response_payload.model_dump_json()}\n\n"
+    yield f"data: {response_payload.model_dump_json(exclude_none=True)}\n\n" # exclude_none=True to avoid showing context None for stream endpoint

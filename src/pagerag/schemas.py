@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Annotated,Literal
 from chromadb import Metadata
 import numpy as np
+from dataclasses import dataclass
 
 class Chunk(BaseModel):
     chunk_id:str
@@ -45,9 +46,8 @@ class QueryResponse(BaseModel):
     answer:str
     sources:list[str]|None
     question: str    
-
-from dataclasses import dataclass
-
+    context:list[str]|None=None
+    
 @dataclass(frozen=True)
 class Hit:
     id: str

@@ -11,7 +11,7 @@ import asyncio
 query_router = APIRouter(prefix='/query',tags=['query'])
 DEBUG = os.getenv('DEBUG',"False").lower() in ('true','y','t','1')
 
-@query_router.post('/',response_model=QueryResponse)
+@query_router.post('/',response_model=QueryResponse,response_model_exclude_none=True)
 @limiter.limit('10/minute',)
 async def ask_query(request:Request,query_req:QueryRequest):
     client: AsyncClient = request.app.state.http_client
