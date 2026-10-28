@@ -1,0 +1,242 @@
+[
+    {
+        "id": 1,
+        "question": "What is SEE principle?",
+        "ground_truth": "SEE principle stands for Senses,Exaggeration,Energize. It brings information to life: you engage all your sense, exaggerate the image and action to it which makes it easier to remember",
+        "type": "exact_term",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 5 | Page 44 - unlimited memory"]
+    },
+    {
+        "id": 2,
+        "question": "How to remember suit of diamonds in a deck of cards? ",
+        "ground_truth": "You can remember the whole suit of diamonds by taking the initial letter of the suit and then add the convert numbers to code/letter and then make a word for each card in the suit then use the words to create an image for each card.",
+        "type": "semantic",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 14 | Page 114 - unlimited memory"]
+    },
+    {
+        "id": 3,
+        "question": "What is the full form of PIC?",
+        "ground_truth": "PIC stands for Purpose,Interest and Curiosity",
+        "type": "exact_term",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 4 | Page : 36 to 37 - unlimited memory"]
+    },
+    {
+        "id": 4,
+        "question": "How to remember names?",
+        "ground_truth": "Inorder to remember names efficiently you need to focus on 4Cs that are Concentrate,Create,Connect,Continuous Use. Concentrate: focus and clearly hear the person's name. Create: create an image or visual action from the person's name. Connect : connect the image with the person's face or if you know someone with that name you can compare both of them, you can also connect the name to a location or place you first met. Continous Use : Actively try to retrieve the person's name, even write or talk about it and at last review it.",
+        "type": "multi_chunk",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 11 | Page : 72 to 81 - unlimited memory"]
+    },
+    {
+        "id": 5,
+        "question": "What is the letter/code/sound to remember the number 6?",
+        "ground_truth": "J,Sh,soft Ch or soft G sound is used to remember the number 6",
+        "type": "exact_term",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 12 | Page : 85 - unlimited memory"]
+    },
+    {
+        "id": 6,
+        "question": "How does the author remember the spanish word 'Tigre' for the english word Tiger?",
+        "ground_truth": "The author uses the SEE principle to remember the spanish word for tiger. He imagines a tiger drinking his tea which turns grey, to support the sound 'tea grey', which is closer to sounding 'Tigre' the spanish word for tiger.",
+        "type": "exact_term",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 5 | Page : 45 - unlimited memory"]
+    },
+    {
+        "id": 7,
+        "question": "How do i remember numbers?",
+        "ground_truth": "You can easily remember numbers using the number code method. We ignore and use vowels and letters like w,h,y as fillers for our code and use letter sound particular for each number. Example, to remember number 0, S,Z or C sound is used and for 1 ,T sound is used. Then we use the filler letters to create a word out of that number and thus create an image of the word. This word/image then can be decoded again to remember the number.",
+        "type": "multi_chunk",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 12 | Page : 85 to 87 - unlimited memory"]
+    },
+    {
+        "id": 8,
+        "question": "What are the different types of memory techniques?",
+        "ground_truth": "There are various types of memory techniques, they are as follows : SEE principle : the foundational principle for all memory technqiues where you use your sense ,exaggerated imagination and visual action to remember better. Car method:  in this technique we use the different areas/parts of car to remember ordered list of items. Body method: using body parts as a container to store information. Peg Method: It is technique to keep information hanging in your mind by creating little pegs (like clothes pegs) in your long term memory and then using these pegs to store information or concepts. There are two types of it Rhyming peg and Shape peg method. Journey Method: In this method you use the most familiar place to store large bits of information, you create mental map of a familiar layout where there are also familiar objects associated like people, items,books,fridge etc and then create a story connecting the information you want to store along with these objects as you journey through the whole place. Linking-thoughts: in this technqiue you link alreadly known information or create a story and visualize using the SEE principle to store new information. This association helps memory and thus makes retriving (older and newer) information much faster. Other methods include number code system(associating numbers with letters sound and then using the vowel and filler words for creating words and thus images to remember numbers), remembering names using 4Cs (Concentrate,Create,Connect,Continuous Use),Mind mapping,etc",
+        "type": "multi_chunk",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 9 | Page : 62 to 68 - unlimited memory"]
+    },
+    {
+        "id": 9,
+        "question": "What negative beliefs a person might have regarding their memory?",
+        "ground_truth": "A person can have following repressing beliefs as  follows : I am not able to pay attention, My memeory is getting worse daily, My brain is full, it can't store a lot of information , I'm stupid, I am terrible at remembering  names, My brain will fill up if i learn too much, I am forgetting things day by day.",
+        "type": "semantic",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 3 | Page 21 - unlimited memory"]
+    },
+    {
+        "id": 10,
+        "question": "What examples of positive beliefs and beliefs to cultivate, the author gave regarding their memory?",
+        "ground_truth": "The examples of positive belief that one should have or cultivate are :''There is not setbacks only learning'','I have no limits . my memory is unlimited','I have exceptional focus and memory','I choose my focus , it is like a concentrated  beam', 'Memory improvement is essential','Look how much I can remember : I have jupiter amount of memories stored in my brain' ,'I’m  can remember a lot of names','I’m brilliant','My memory has the ability to store and retrieve petabytes of information . It is the only blessing with this characteristic: the more I learn , the more it can store','My memory is improving day and night'",
+        "type": "multi_chunk",
+        "source": "unlimited memory.pdf",
+        "evidence": ["Chapter 3 | Page 21 to 30 - unlimited memory"]
+    },
+    {
+        "id": 11,
+        "question": "What is confirmation bias?",
+        "ground_truth": "The main idea behind confirmation bias , is to look for specific evidence that support our theory instead of considering evidence as a whole. This leads us to believe we come to our decision raitonally.",
+        "type": "exact_term",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 1 | Page : 39 - The Laws of Human Nature"]
+    },
+    {
+        "id": 12,
+        "question": "What is Blame bias?",
+        "ground_truth": "Blame bias is a natural human response when mistake and failure occurs. In situations like this, humans naturally tend to blame on others,circumstances or momentary lapse of judgement. The reason for this bias is it's very painful for one's ego to look at your own mistakes ,thus we pretend to reflect on our behavior. Introspection of oneself is limited in such cases.",
+        "type": "exact_term",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 1 | Page : 41 - The Laws of Human Nature"]
+    },
+    {
+        "id": 13,
+        "question": "What does the author mean by 'love the rational' ?",
+        "ground_truth": "The author doesn't wants the readers to see the path towards rationality as  something painful or ascetic activity ,rather he wants it to be seen as something immensely satisfying and pleasurable. He compares that to work where we have been very involved ,time is flowing by and we are excited about the progress in the work. He states this gives your mind more clarity to be creative and connects it to the character Pericles.",
+        "type": "exact_term",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 1 | Page : 51 to 52 - The Laws of Human Nature"]
+    },
+    {
+        "id": 14,
+        "question": "How to recognize inflamers or inflaming individuals?",
+        "ground_truth": "Inflamers of inflaming individuals are the one who by their nature tend to trigger powerful emotions in others. These emotions ranges from love, hatred, confidence to mistrust. To recognize such inflamers you have to see their effect on others including yourself. People generally feel incapable of reasoning or maintaining any distance from them in their presence. Another strategy is to see through the front or image they portray about themselves and recognize they are human too with same insecurities and weakness of a human.",
+        "type": "semantic",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 1 | Page : 46 - The Laws of Human Nature"]
+    },
+    {
+        "id": 15,
+        "question": "How does self image prevents individuals from falling into deep narcissism?",
+        "ground_truth": "Self image is composed of ones taste, opinions, world view , values, including opinion about ourself. In self-image, we highlight our own positive traits to explain our flaws. Now, in situations where one is not  getting any attention or  appreciated, this self image soothes us and we become our own center of attention. This stops us from falling down into spectrum of deep narcissism and make us not dependent on others for attention and recognition. People who are in spectrum of deep narcissism lacks this inner thermostat(self-image).",
+        "type": "semantic",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 2 | Page : 53 to 55 - The Laws of Human Nature"]
+    },
+    {
+        "id": 16,
+        "question": "Majority of people are what type of narcissist? ",
+        "ground_truth": "functional narcissist",
+        "type": "semantic",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 2 | Page : 58 - The Laws of Human Nature"]
+    },
+    {
+        "id": 17,
+        "question": "what type of narcissism display having coherent sense of selfworth and the author suggest to work towards becoming one?",
+        "ground_truth": "The author urges the reader to work towards becoming a 'Healthy narcissists' , these individuals have stronger and resilient sense of self worth. They recover more quickly from wounds or insults. They don't require much validation and understands everyone has thier own limit and flaws and embrace the full reality of themselves. They also have stronger empathy towards others. ",
+        "type": "semantic",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 2 | Page : 59 to 60 - The Laws of Human Nature"]
+    },
+    {
+        "id": 18,
+        "question": "What is the difference between Visceral and Analytical empathy?",
+        "ground_truth": "Visceral empathy is a type of empathy where an individual is able to catch/read the feelings  and moods of others whereas analytical empathy arises when an individual knows  or has information about others, their beliefs , value systems,etc. This happens through conversational with other individual.",
+        "type": "multi_chunk",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 2 | Page : 62 to 65 - The Laws of Human Nature"]
+    },
+    {
+        "id": 19,
+        "question": "List all the strategies for bringing out rationality in an individual?",
+        "ground_truth": "The following are the strategies to bring out your inner rationality : 'Know yourself thoroughly','Examine your emotions to their roots','Increase your reaction time','Accept people as facts','Find the optimal balance of thinking and emotion','Love the rational',etc",
+        "type": "multi_chunk",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 1 | Page : 48 to 52 - The Laws of Human Nature"]
+    },
+    {
+        "id": 20,
+        "question": "Summarize the interpretation part of Jeanne de Belciel as theatrical narcissist?",
+        "ground_truth": "Jeanne de Belciel was portrayed as a deeply narcissistic woman who craved attention and superiority from an early age, often using dramatic behavior to gain recognition. After being sent to a convent, she initially sought admiration through exaggerated displays of piety but later turned to pretending to be possessed by demons, using her knowledge of demonology to convince others. Following Grandier’s execution, she continued her performance to remain the center of attention, manipulating the hopes and weaknesses of people like Father Surin. Her alleged stigmata and miraculous behavior were suspected by some to have been fabricated through various means, while her own autobiography later acknowledged her theatrical nature. The passage ultimately argues that deep narcissists disguise their need for attention through displays of goodness, suffering, or victimhood, and that recognizing their constant need to be the center of attention is essential to avoiding their manipulation.",
+        "type": "multi_chunk",
+        "source": "The Laws of Human Nature.pdf",
+        "evidence": ["Chapter 2 | Page : 74 to 75 - The Laws of Human Nature"]
+    },
+    {
+        "id": 21,
+        "question": "What does proximity and cost mean in evaluating communicating someone's intentions?",
+        "ground_truth": "The two factors are proximity and cost. Proximity measures how close in time the communicators need to be for communication to be effective, while cost measures the effort required to produce and consume the information.",
+        "type": "exact_term",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page 8 to 11 - robustpython2"]
+    },
+    {
+        "id": 22, 
+        "question": "What is Final Types?",
+        "ground_truth": "Final types is used when you want the variable to have a constant value. It tells type checker that the variable cannot be bounded to another value.",
+        "type": "exact_term",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 4 | Page : 59 - robustpython2"]
+    },
+    {
+        "id": 23,
+        "question": "What does the Law of Least Surprise state about how a program should behave?",
+        "ground_truth": "The Law of Least Surprise states that a program should behave in a way that users and developers find least astonishing. Its behavior should align with their expectations, reducing confusion, incorrect assumptions, and potential bugs.",
+        "type": "exact_term",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 17 to 18 - robustpython2"]
+    },
+    {
+        "id": 24,
+        "question": "Why are code comments and READMEs often better for communicating information to future developers than instant messages or meetings?",
+        "ground_truth": "Code comments and READMEs are inexpensive to create, easy to discover during a developer's normal workflow, and remain useful long after they were written. Instant messages and meetings generally require people to be available at the same time and are less effective for communicating information to future maintainers. However, the code itself remains the living record and primary source of truth for the system.",
+        "type": "multi_chunk",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 8 to 12 - robustpython2"]
+    },
+    {
+        "id": 25,
+        "question": "How can choosing the right Python collection type make code easier to maintain, and what problems can arise when the wrong collection is used?",
+        "ground_truth": "Choosing the right collection communicates the developer's intentions to future maintainers. For example, a list indicates that duplicates may exist, while a set indicates uniqueness and a dictionary represents key-value mappings. Using an inappropriate collection can create confusion about expected behavior and introduce unnecessary maintenance burdens. Choosing expressive types such as Counter can also make code more concise and easier to understand.",
+        "type": "multi_chunk",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 12 to 15 - robustpython2"]
+    },
+    {
+        "id": 26,
+        "question": "How do Python's type system and the Law of Least Surprise contribute to writing more robust software?",
+        "ground_truth": "Python's relatively strong typing helps make invalid operations more apparent through explicit errors such as TypeError, reducing debugging time. The Law of Least Surprise encourages developers to write code whose behavior aligns with expectations, preventing confusion and incorrect assumptions. Together, these principles make code easier to understand, debug, and maintain, contributing to more robust software.",
+        "type": "multi_chunk",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 17 - robustpython2","Chapter 2  | Page : 29 - robustpython2"]
+    },
+    {
+        "id": 27,
+        "question": "A developer writes a function that returns a list of ingredients, even though the ingredients must always be unique. What would be a more appropriate collection, and why?",
+        "ground_truth": "A set would be more appropriate because it guarantees that the collection contains no duplicate elements. Using a set communicates the intention that each ingredient should be unique and prevents future maintainers from incorrectly assuming that duplicates are allowed. This reduces the possibility of bugs caused by a mismatch between the intended behavior and the chosen collection.",
+        "type": "semantic",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 8 - robustpython2","Chapter 1 | Page 12 - robustpython2"]
+    },
+    {
+        "id": 28,
+        "question": "A team stores important architectural decisions only in meeting discussions and instant messages. What problems might future developers face, and how could the team improve its communication?",
+        "ground_truth": "Future developers may struggle to discover the reasoning behind architectural decisions because meetings and instant messages are time-dependent and often difficult to search. Important information may be lost or become inaccessible to developers who were not present. The team should document significant decisions in discoverable locations, such as design documents or project READMEs, while keeping code comments and version control history close to the implementation. This makes the information more accessible to future maintainers.",
+        "type": "semantic",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 8 to 12 - robustpython2"]
+    },
+    {
+        "id": 29,
+        "question": "A Python project is difficult to maintain because adding a simple feature requires changing many unrelated files. According to the book, what kind of complexity does this indicate, and how should developers address it?",
+        "ground_truth": "This indicates accidental complexity, which arises when a system accumulates unnecessary, confusing, or wasteful implementation details. Developers should remove unnecessary complexity and isolate the complexity that is inherent to the problem domain. This makes simple changes easier to implement, improves onboarding, and reduces the maintenance burden.",
+        "type": "semantic",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 1 | Page : 17 - robustpython2"]
+    },
+    {
+        "id": 30,
+        "question": "Why can using a strongly typed language such as Python make debugging easier, even though type-related errors can still occur at runtime?",
+        "ground_truth": "Python restricts many operations between incompatible types and produces explicit errors, such as TypeError, when invalid operations occur. This makes problems more apparent than in weakly typed languages that may implicitly convert values and produce unexpected results. Although Python may still detect these errors at runtime rather than during development, the explicit failures make debugging easier and reduce the time needed to identify problems.",
+        "type": "semantic",
+        "source": "robustpython2.pdf",
+        "evidence": ["Chapter 2 | Page : 23 to 26 - robustpython2"]
+    }
+]
