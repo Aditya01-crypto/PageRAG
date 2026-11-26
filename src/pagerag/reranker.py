@@ -3,8 +3,6 @@ from pagerag.schemas import Hit
 
 reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
 
-
-
 def rerank(query: str, hits: list[Hit], top_k: int = 5) -> list[Hit]:
     if not hits:
         return []
