@@ -37,6 +37,8 @@ class DocumentResponse(BaseModel):
 
 class QueryRequest(BaseModel):
     query:str = Field(min_length=5)
+    provider : Literal["ollama","gemini","openai"]
+    model : str = Field(min_length=1)
     mode: Literal["vector_only","hybrid","hybrid_rerank"]
     fetch_k:int = Field(default=10,gt=0)
     top_k:int = Field(default=5,gt=0)
