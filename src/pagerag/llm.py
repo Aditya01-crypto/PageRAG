@@ -31,7 +31,7 @@ async def ask_llm(context,sources,llmclient:AsyncOpenAI,query:str,model:str,toke
     messages.append(user_message)# type: ignore
     try:
         raw_response =await llmclient.chat.completions.with_raw_response.create(
-            model=model,messages=messages
+            model=model,messages=messages,max_tokens=token_limit
         )
 
     except APIStatusError as exc:
@@ -65,7 +65,7 @@ async def ask_llm_stream(context,sources,llmclient:AsyncOpenAI,query:str,model:s
     messages.append(user_message)# type: ignore
     try:
         raw_response = await llmclient.chat.completions.with_raw_response.create(
-         model=model,messages=messages,stream=True
+         model=model,messages=messages,max_tokens=token_limit,stream=True
     )
     except APIStatusError as exc:
         raise HTTPException(status_code=exc.status_code,detail=exc.message)
