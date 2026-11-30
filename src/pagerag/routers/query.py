@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import StreamingResponse
-from pagerag.config import limiter
-from pagerag.schemas import QueryRequest, QueryResponse
-from pagerag.retrieve import retrieve_relevant_chunk
+from pagerag.core.config import limiter
+from pagerag.core.schemas import QueryRequest, QueryResponse
+from pagerag.retrieval.retrieve import retrieve_relevant_chunk
 import asyncio
-from pagerag.config import settings
+from pagerag.core.config import settings
 from pagerag.service.rag import execute_query,execute_query_stream
 
 

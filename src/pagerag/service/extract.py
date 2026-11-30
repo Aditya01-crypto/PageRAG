@@ -22,7 +22,6 @@ def log(log_path):# decorator to calculate elapsed time for each file
     def decorator(func):
         @functools.wraps(func)
         async def wrapper(*args,**kwargs):
-            print(args)
             filepath=args[0] if args else kwargs.get('f_path')
             filename=filepath.name #type:ignore 
             

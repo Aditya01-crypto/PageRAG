@@ -2,7 +2,7 @@ from rank_bm25 import BM25Okapi
 from chromadb import Collection
 from dataclasses import dataclass
 import re
-from pagerag.schemas import Hit
+from pagerag.core.schemas import Hit
 
 @dataclass(frozen=True)
 class BM25State:

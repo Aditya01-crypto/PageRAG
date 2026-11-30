@@ -1,11 +1,11 @@
 from fastapi import APIRouter,File,UploadFile,HTTPException,Request
-from pagerag.config import UPLOAD_DIR
+from pagerag.core.config import UPLOAD_DIR
 import shutil
 from pathlib import Path
 from math import ceil
-from pagerag.vectorstore import add_document,list_document,delete_document
-from pagerag.hybrid import build_bm25_index
-from pagerag.extract import is_supported
+from pagerag.service.vectorstore import add_document,list_document,delete_document
+from pagerag.retrieval.hybrid import build_bm25_index
+from pagerag.service.extract import is_supported
 from contextlib import contextmanager
 import asyncio
 

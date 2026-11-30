@@ -1,11 +1,11 @@
-from pagerag.llm import ask_llm,ask_llm_stream
-from pagerag.retrieve import retrieve_relevant_chunk
+from pagerag.generation.llm import ask_llm,ask_llm_stream
+from pagerag.retrieval.retrieve import retrieve_relevant_chunk
 from fastapi import Request
-from pagerag.schemas import QueryRequest
+from pagerag.core.schemas import QueryRequest
 from fastapi import HTTPException
 import asyncio
 from chromadb import Collection
-from pagerag.hybrid import BM25State
+from pagerag.retrieval.hybrid import BM25State
 
 
 async def execute_query(query_req:QueryRequest,llmclients:dict,collection:Collection,bm25state:BM25State):

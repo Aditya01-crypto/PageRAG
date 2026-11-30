@@ -1,8 +1,8 @@
 import chromadb
 from chromadb import Collection
-from pagerag.config import settings
+from pagerag.core.config import settings
 from openai import AsyncOpenAI
-from pagerag.hybrid import build_bm25_index
+from pagerag.retrieval.hybrid import build_bm25_index
 
 def get_collections():
     chroma_client =chromadb.PersistentClient(path="./doc_db")

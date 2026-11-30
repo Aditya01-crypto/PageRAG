@@ -1,8 +1,8 @@
 from pathlib import Path
-from pagerag.extract import get_file_content
-from pagerag.chunker import build_document_result
-from pagerag.schemas import Chunk,CollectionData,DocumentResponse,Hit
-from pagerag.embeddings import embed_text
+from pagerag.service.extract import get_file_content
+from pagerag.service.chunker import build_document_result
+from pagerag.core.schemas import Chunk,CollectionData,DocumentResponse,Hit
+from pagerag.generation.embeddings import embed_text
 from chromadb import Collection
 import asyncio
 

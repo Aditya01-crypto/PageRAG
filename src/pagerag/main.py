@@ -1,10 +1,10 @@
 from fastapi import FastAPI,Request
 from pagerag.routers.documents import router
-from pagerag.config import settings
+from pagerag.core.config import settings
 import uvicorn
 from contextlib import asynccontextmanager
 from pagerag.routers.query import query_router
-from pagerag.resources import get_bm25_index,get_collections,get_llm_clients,close_llm_clients
+from pagerag.core.resources import get_bm25_index,get_collections,get_llm_clients,close_llm_clients
 import os
 @asynccontextmanager
 async def lifespan(app:FastAPI):

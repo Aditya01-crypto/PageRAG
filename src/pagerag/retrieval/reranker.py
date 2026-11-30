@@ -1,5 +1,5 @@
 from sentence_transformers import CrossEncoder
-from pagerag.schemas import Hit
+from pagerag.core.schemas import Hit
 
 reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
 

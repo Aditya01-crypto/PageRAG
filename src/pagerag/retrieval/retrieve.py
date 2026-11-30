@@ -1,9 +1,9 @@
 from typing import Literal
 from chromadb import Collection
-from pagerag.hybrid import BM25State, bm25_search, rrf_fusion
-from pagerag.reranker import rerank
-from pagerag.schemas import Hit
-from pagerag.vectorstore import vector_search
+from pagerag.retrieval.hybrid import BM25State, bm25_search, rrf_fusion
+from pagerag.retrieval.reranker import rerank
+from pagerag.core.schemas import Hit
+from pagerag.service.vectorstore import vector_search
 
 Mode = Literal["vector_only", "hybrid", "hybrid_rerank"]
 

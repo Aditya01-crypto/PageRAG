@@ -1,7 +1,7 @@
 '''
 Provides utility function for chunking text data
 '''
-from pagerag.schemas import DocumentResult,Chunk
+from pagerag.core.schemas import DocumentResult,Chunk
 from datetime import datetime
 
 
