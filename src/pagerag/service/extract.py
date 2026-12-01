@@ -18,19 +18,22 @@ def clean_text(func): # decorator that cleans the text output
         return text
     return wrapper
 
+def _append_log(log_path: str | Path, line: str) -> None:
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(line)
+
 def log(log_path):# decorator to calculate elapsed time for each file 
     def decorator(func):
         @functools.wraps(func)
         async def wrapper(*args,**kwargs):
             filepath=args[0] if args else kwargs.get('f_path')
-            filename=filepath.name #type:ignore 
-            
+            filename=Path(filepath).name if filepath else "<unknow>"#type:ignore 
             start=time.perf_counter()
-            r=await func(*args,**kwargs)
-            elapsed=f"{time.perf_counter()-start:.4f}"
-            with open(f'{log_path}','a') as f:
-                f.write(f"{filename} elapsed time => {elapsed}\n")
-            return r
+            try:
+                return  await func(*args,**kwargs)
+            finally:
+                elapsed=f"{time.perf_counter()-start:.4f}"
+                await asyncio.to_thread(_append_log,log_path,f"{filename} elapsed time => {elapsed}s \n")
         return wrapper
     return decorator
     
@@ -88,4 +91,4 @@ async def get_file_content(f_path:Path):
     if is_supported(f_path):
         text_data = await give_extractor(f_path)(f_path)
 
-    return text_data if type(text_data) is str and len(text_data)>0 else None
+    return text_data if isinstance(text_data,str) and bool(text_data.strip()) else None
