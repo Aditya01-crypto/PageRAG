@@ -1,14 +1,14 @@
 from pagerag.generation.llm import ask_llm,ask_llm_stream
 from pagerag.retrieval.retrieve import retrieve_relevant_chunk
 from fastapi import Request
-from pagerag.core.schemas import QueryRequest
+from pagerag.core.schemas import QueryRequest,QueryResponse
 from fastapi import HTTPException
 import asyncio
 from chromadb import Collection
 from pagerag.retrieval.hybrid import BM25State
 
 
-async def execute_query(query_req:QueryRequest,llmclients:dict,collection:Collection,bm25state:BM25State):
+async def execute_query(query_req:QueryRequest,llmclients:dict,collection:Collection,bm25state:BM25State)->QueryResponse:
     query=query_req.query.strip()
     limit = query_req.top_k
 
