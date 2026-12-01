@@ -36,10 +36,7 @@ async def ask_llm(context,sources,llmclient:AsyncOpenAI,query:str,model:str,toke
         raise HTTPException(status_code=exc.status_code,detail=exc.message)
     except APIConnectionError as exc:
         raise HTTPException(status_code=503,detail="Failed to connect to LLM provider")
-    # if raw_response.status_code !=200:
-    #     raise HTTPException(status_code=raw_response.status_code,detail=f"{raw_response.text}")
-    
-    # response = raw_response.parse()
+
     llm_response = response.choices[0].message.content or ""
 
     return QueryResponse(answer=llm_response,sources=sources,question=query,context=context)
@@ -75,9 +72,6 @@ async def ask_llm_stream(context,sources,llmclient:AsyncOpenAI,query:str,model:s
 
     except APIConnectionError as exc:
         raise HTTPException(503,detail="Failed to connect to the LLM provider")
-
-    # if raw_response.status_code != 200:
-    #     raise HTTPException(raw_response.status_code,detail=raw_response.text)
 
     event = response 
     return event_generator(event,sources)
