@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 
-def load_question(question_path:Path|str):
+def load_question_dataset(question_path:Path|str):
     q_path =Path(question_path)
 
     if not q_path.exists():
@@ -22,6 +22,3 @@ def load_question(question_path:Path|str):
         # log exception
         raise
 
-
-r=load_question("src/pagerag/eval/eval_set/unanswerable.json")
-print(r)
