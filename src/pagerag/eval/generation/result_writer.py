@@ -30,7 +30,7 @@ async def save_result(result:dict,save_dir:Path):
     save_dir = Path(save_dir)
     if not save_dir.is_dir():
         raise ValueError(f"Save Directory doesn't exist , path = {save_dir}")
-    filepath = save_dir/"result.json"
+    filepath = save_dir/"result.jsonl"
     line = json.dumps(result,ensure_ascii=False)+"\n"
     lock = _get_lock(filepath)
     async with lock:
