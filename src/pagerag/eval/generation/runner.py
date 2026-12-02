@@ -2,12 +2,13 @@
 from pathlib import Path
 from pagerag.eval.generation.experiment_manager import create_experiment_dir
 from pagerag.eval.generation.experiment_config import ExperimentConfig
-from pagerag.eval.generation.result_writer  import save_experiment_config
+from pagerag.eval.generation.result_writer  import save_experiment_config,save_result
 from pagerag.eval.generation.dataset_loader import load_question_dataset
 from pagerag.eval.generation.rag_adapter import RAGAdapter
 from pagerag.core.resources import get_all_resources
 from pagerag.core.schemas import QueryRequest,QueryResponse
 import asyncio
+from datetime import datetime,timezone
 
 #CONFIG
 provider ="ollama"
@@ -34,9 +35,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
     save_experiment_config(destination,exp_config)    
     q_path= exp_config.dataset
     eval_dataset = load_question_dataset(q_path)
-    app_resources = get_all_resources()
     query_template = get_query_config(exp_config)
-    adapter = RAGAdapter(app_resources)#type: ignore
     total_questions = len(eval_dataset)
     models = exp_config.models
     modes = exp_config.modes
@@ -46,35 +45,59 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
 
     result["experiment_id"] = experiment_id
     result["error"] = None
-    for model in models:
-        query_template["model"]=model
-        result["model"]=model
-        for mode in modes:
-            query_template["mode"] = mode
-            result["mode"]=mode
-            for loop in range(total_loop):
-                tasks =[]
-                data_subset = eval_dataset[:4]
-                query_subset =[q["question"] for q in data_subset ]
-                question_templates = [query_template] * len(query_subset)
-                
-                for i in range(len(query_subset)):
-                    template = question_templates[i]
-                    template["query"] = query_subset[i]
+    result["status"] = "success" # assumes status is success , changes to fail if err
+    async with get_all_resources() as app_resources:
+        adapter = RAGAdapter(app_resources)
+        for model in models:
+            query_template["model"]=model
+            result["model"]=model
+            for mode in modes:
+                query_template["mode"] = mode
+                result["mode"]=mode
+                for loop in range(total_loop):
+                    print(f"Loop {loop}/{total_loop} started...")
+                    tasks =[]
+                    data_subset = eval_dataset[:4]
+                    query_subset =[q["question"] for q in data_subset ]
+                    question_templates = [query_template] * len(query_subset)
+                    
+                    for i in range(len(query_subset)):
+                        template = question_templates[i]
+                        template["query"] = query_subset[i]
 
-                query_req_objects = [QueryRequest(**temp) for temp in question_templates]
+                    query_req_objects = [QueryRequest(**temp) for temp in question_templates]
 
-                for qr_obj in query_req_objects:
-                    tasks.append(adapter.generate(qr_obj))
+                    for qr_obj in query_req_objects:
+                        tasks.append(adapter.generate(qr_obj))
 
-                task_results :list[tuple[QueryResponse,float]|BaseException] = await asyncio.gather(*tasks,return_exceptions=True)
+                    task_results :list[tuple[QueryResponse,float]|BaseException] = await asyncio.gather(*tasks,return_exceptions=False)
 
-                for t_result in task_results:
-                    if isinstance(t_result,BaseException):
-                        result["error"]= str(t_result) or type(t_result).__name__
-                    llmresponse ,latency = t_result if isinstance(t_result,tuple) else ({},None)
-                    llmresponse_in_dict = llmresponse.model_dump() if isinstance(llmresponse,QueryResponse) else {}
-                    result["generated_answer"] = llmresponse_in_dict.get("answer",None)
-                    result["sources"] = llmresponse_in_dict.get("sources",None)
+                    for i in range (len(task_results)):
+                        t_result = task_results[i]
+                        question_data = data_subset[i]
+                        result.update(question_data)
+                        if isinstance(t_result,BaseException):
+                            result["error"]= str(t_result) or type(t_result).__name__
+                            result["status"]="failed"
+                        llmresponse ,latency = t_result if isinstance(t_result,tuple) else ({},None)
+                        llmresponse_in_dict = llmresponse.model_dump() if isinstance(llmresponse,QueryResponse) else {}
+                        result["generated_answer"] = llmresponse_in_dict.get("answer",None)
+                        result["sources"] = llmresponse_in_dict.get("sources",None)
+                        result["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
+                        result["context"] = llmresponse_in_dict.get('context',None)
+                        result["latency"] = latency
 
-                result["error"]= None # reset error state to None
+                        saved_result_path =await save_result(result,save_dir=destination)
+                    print(f"Loop {loop} ended")
+
+                    result["error"]= None # reset error state to None
+                    result["status"]= "success"
+
+    print(f"Saved results in {saved_result_path}")
+if __name__ == "__main__":
+    async def orchestrate():
+        exp_config = get_experiment_config()        
+        print(exp_config)
+        exp_dir = create_experiment_dir()
+        await run_experiment(destination=exp_dir,exp_config=exp_config)
+asyncio.run(orchestrate())
