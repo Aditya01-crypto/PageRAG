@@ -16,7 +16,7 @@ modes = ["vector_only","hybrid","hybrid_rerank"]
 models = ["gpt-oss:20b","qwen3:14b"]
 gen = {"top_k":8,"fetch_k":20,"token_limit":2000}
 eval = {"judge_model":"atla/selene-mini:q8_0","embedding_model":"bge-m3:latest"}
-dataset = Path('src/pagerag/eval/eval_set/unanswerable.json')
+dataset = Path('src/pagerag/eval/eval_set/test_eval.json')
 
 
 # helper function
@@ -48,10 +48,13 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
     result["status"] = "success" # assumes status is success , changes to fail if err
     async with get_all_resources() as app_resources:
         adapter = RAGAdapter(app_resources)
+        print(f"Generation Pipeline : \n")
         for model in models:
+            print(f"Currently Running Model : {model} ")
             query_template["model"]=model
             result["model"]=model
             for mode in modes:
+                print(f" MODE : {mode} ")
                 query_template["mode"] = mode
                 result["mode"]=mode
                 for loop in range(total_loop):
@@ -70,7 +73,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                     for qr_obj in query_req_objects:
                         tasks.append(adapter.generate(qr_obj))
 
-                    task_results :list[tuple[QueryResponse,float]|BaseException] = await asyncio.gather(*tasks,return_exceptions=False)
+                    task_results :list[tuple[QueryResponse,float]|BaseException] = await asyncio.gather(*tasks,return_exceptions=True)
 
                     for i in range (len(task_results)):
                         t_result = task_results[i]
@@ -88,10 +91,10 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                         result["latency"] = latency
 
                         saved_result_path =await save_result(result,save_dir=destination)
-                    print(f"Loop {loop} ended")
 
                     result["error"]= None # reset error state to None
                     result["status"]= "success"
+                print(f"Loop {loop} ended")
 
     print(f"Saved results in {saved_result_path}")
 if __name__ == "__main__":
