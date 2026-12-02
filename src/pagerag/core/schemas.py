@@ -2,11 +2,13 @@
 from pydantic import BaseModel,Field,ConfigDict
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated,Literal
+from typing import Annotated,Literal,TypeAlias
 from chromadb import Metadata
 import numpy as np
 from dataclasses import dataclass
 
+LLMProvider :TypeAlias = Literal["ollama","gemini","openai"]
+LLMMode : TypeAlias =Literal["vector_only","hybrid","hybrid_rerank"]
 class Chunk(BaseModel):
     chunk_id:str
     text:list[str]
@@ -37,9 +39,9 @@ class DocumentResponse(BaseModel):
 
 class QueryRequest(BaseModel):
     query:str = Field(min_length=5)
-    provider : Literal["ollama","gemini","openai"]
+    provider : LLMProvider
     model : str = Field(min_length=1)
-    mode: Literal["vector_only","hybrid","hybrid_rerank"]
+    mode: LLMMode
     fetch_k:int = Field(default=10,gt=0)
     top_k:int = Field(default=5,gt=0)
     token_limit:int = Field(default=2000,ge=500)
