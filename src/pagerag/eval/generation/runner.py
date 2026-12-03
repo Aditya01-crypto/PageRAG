@@ -36,35 +36,35 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
     q_path= exp_config.dataset
     eval_dataset = load_question_dataset(q_path)
     query_template = get_query_config(exp_config)
-    total_questions = len(eval_dataset)
     models = exp_config.models
     modes = exp_config.modes
-    total_loop = (total_questions//4 )+1
-    result :dict = {}
+   
     experiment_id = destination.name
-
-    result["experiment_id"] = experiment_id
-    result["error"] = None
-    result["status"] = "success" # assumes status is success , changes to fail if err
+     # assumes status is success , changes to fail if err
     async with get_all_resources() as app_resources:
         adapter = RAGAdapter(app_resources)
         print(f"Generation Pipeline : \n")
+
         for model in models:
+            
             print(f"Currently Running Model : {model} ")
             query_template["model"]=model
-            result["model"]=model
+
             for mode in modes:
+                
                 print(f" MODE : {mode} ")
                 query_template["mode"] = mode
-                result["mode"]=mode
-                for loop in range(total_loop):
-                    print(f"Loop {loop}/{total_loop} started...")
+                batch_size = 4
+
+                for start  in range(0,len(eval_dataset),4):
+                    
                     tasks =[]
-                    data_subset = eval_dataset[:4]
+                    data_subset = eval_dataset[start:start+batch_size]
                     query_subset =[q["question"] for q in data_subset ]
-                    question_templates = [query_template] * len(query_subset)
+                    question_templates = [query_template.copy() for _ in query_subset] 
                     
                     for i in range(len(query_subset)):
+
                         template = question_templates[i]
                         template["query"] = query_subset[i]
 
@@ -76,12 +76,18 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                     task_results :list[tuple[QueryResponse,float]|BaseException] = await asyncio.gather(*tasks,return_exceptions=True)
 
                     for i in range (len(task_results)):
+
+                        result:dict={}
                         t_result = task_results[i]
                         question_data = data_subset[i]
                         result.update(question_data)
                         if isinstance(t_result,BaseException):
                             result["error"]= str(t_result) or type(t_result).__name__
                             result["status"]="failed"
+                        else:
+                            result["error"] =None
+                            result["status"]="success"
+
                         llmresponse ,latency = t_result if isinstance(t_result,tuple) else ({},None)
                         llmresponse_in_dict = llmresponse.model_dump() if isinstance(llmresponse,QueryResponse) else {}
                         result["generated_answer"] = llmresponse_in_dict.get("answer",None)
@@ -89,12 +95,13 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                         result["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
                         result["context"] = llmresponse_in_dict.get('context',None)
                         result["latency"] = latency
+                        result["model"] = model
+                        result["provider"] = provider
+                        result["mode"] = mode
 
                         saved_result_path =await save_result(result,save_dir=destination)
 
-                    result["error"]= None # reset error state to None
-                    result["status"]= "success"
-                print(f"Loop {loop} ended")
+
 
     print(f"Saved results in {saved_result_path}")
 if __name__ == "__main__":
