@@ -116,6 +116,6 @@ if __name__ == "__main__":
     async def orchestrate():
         exp_config = get_experiment_config("src/pagerag/eval/configs/default.yaml")        
         print(exp_config)
-        # exp_dir = create_experiment_dir()
-        # await run_experiment(destination=exp_dir,exp_config=exp_config)
+        exp_dir = create_experiment_dir()
+        await run_experiment(destination=exp_dir,exp_config=exp_config)
 asyncio.run(orchestrate())
