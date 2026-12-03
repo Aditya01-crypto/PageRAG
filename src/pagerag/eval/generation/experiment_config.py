@@ -4,7 +4,8 @@ from pydantic import (
     ConfigDict,
     Field,
     AfterValidator,
-    model_validator
+    model_validator,
+    field_validator
 )
 from typing import Annotated,TypeVar
 from pathlib import Path
@@ -49,14 +50,15 @@ class ExperimentConfig(BaseModel):
     provider :LLMProvider
     models :UniqueNonEmptyList[NonEmptyStr] 
     modes :UniqueNonEmptyList[LLMMode]
-    evals_config :EvalConfig
-    generation_config:GenerationConfig
-    dataset : Path 
+    evals_config :EvalConfig = Field(alias="eval")
+    generation_config:GenerationConfig = Field(alias="gen")
+    dataset : Path
 
-    @model_validator(mode='after')
-    def validate_dataset(self)->"ExperimentConfig":
-        if not self.dataset.exists():
+    @field_validator("dataset")
+    @classmethod
+    def validate_dataset(cls,v:Path)->Path:
+        if not v.exists():
             raise ValueError("dataset path doesn't exist")
-        if not (self.dataset.is_file() and  self.dataset.suffix.lower()== ".json"):
+        if not (v.is_file() and  v.suffix.lower()== ".json"):
             raise ValueError("provide path is not a json file")
-        return self
+        return v

@@ -1,7 +1,7 @@
 from sentence_transformers import CrossEncoder
 from pagerag.core.schemas import Hit
 
-reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')
+reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2',local_files_only=True)
 
 def rerank(query: str, hits: list[Hit], top_k: int = 5) -> list[Hit]:
     if not hits:

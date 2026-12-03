@@ -9,7 +9,7 @@ from pagerag.core.resources import get_all_resources
 from pagerag.core.schemas import QueryRequest,QueryResponse
 import asyncio
 from datetime import datetime,timezone
-
+import yaml
 #CONFIG
 provider ="ollama"
 modes = ["vector_only","hybrid","hybrid_rerank"]
@@ -20,8 +20,16 @@ dataset = Path('src/pagerag/eval/eval_set/test_eval.json')
 
 
 # helper function
-def get_experiment_config():
-    return ExperimentConfig(provider=provider,models=models,modes=modes,generation_config=gen,evals_config=eval,dataset=dataset)#type: ignore
+def get_experiment_config(expconfig_path:str|Path):
+    expconfig_path = Path(expconfig_path)
+    if  not (expconfig_path.is_file() and expconfig_path.suffix.lower() in {".yaml",".yml"}):
+        raise ValueError(f"Given path is not a yaml file, path:{expconfig_path}")
+    try:
+        with open(expconfig_path,"r",encoding="utf-8") as file:
+            config =yaml.safe_load(file)
+    except yaml.YAMLError as e:
+        raise ValueError(f"Syntax error in YAML File '{expconfig_path}' : {e}") from e
+    return ExperimentConfig(**config)
 
 # helper function
 def get_query_config(exp_config:ExperimentConfig):
@@ -106,8 +114,8 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
     print(f"Saved results in {saved_result_path}")
 if __name__ == "__main__":
     async def orchestrate():
-        exp_config = get_experiment_config()        
+        exp_config = get_experiment_config("src/pagerag/eval/configs/default.yaml")        
         print(exp_config)
-        exp_dir = create_experiment_dir()
-        await run_experiment(destination=exp_dir,exp_config=exp_config)
+        # exp_dir = create_experiment_dir()
+        # await run_experiment(destination=exp_dir,exp_config=exp_config)
 asyncio.run(orchestrate())
