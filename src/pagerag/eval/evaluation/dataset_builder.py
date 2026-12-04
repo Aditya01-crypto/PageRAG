@@ -42,7 +42,7 @@ def filter_and_map_ragas_sample(g_result :list[dict])->list[dict]:
         raise ValueError("No single record with status as success")
     return filtered_non_successful_status
 
-def build_ragas_input_dataset(mapped_gen_pipeline_result:list[dict]):
+def build_ragas_input_dataset(mapped_gen_pipeline_result:list[dict])->EvaluationDataset:
     # automatically handles non key ragas sample values
     return EvaluationDataset.from_list(mapped_gen_pipeline_result)
 
