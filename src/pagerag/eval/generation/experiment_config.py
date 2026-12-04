@@ -29,6 +29,7 @@ UniqueNonEmptyList = Annotated[list[T],Field(min_length=1),AfterValidator(check_
 
 class EvalConfig(BaseModel):
     model_config = ConfigDict(validate_assignment=True,extra="forbid")
+    provider : LLMProvider
     judge_model:NonEmptyStr
     embedding_model:NonEmptyStr
 

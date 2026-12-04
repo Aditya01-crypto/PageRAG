@@ -6,6 +6,7 @@ gen:
   fetch_k: 20
   token_limit: 2000
 eval:
+  provider: "ollama"
   judge_model: "atla/selene-mini:q8_0"
   embedding_model: "bge-m3:latest"
 dataset: "src/pagerag/eval/eval_set/test_eval.json"
