@@ -27,7 +27,7 @@ def get_query_config(exp_config:ExperimentConfig):
     
     return config_template
 
-async def run_experiment(destination:Path,exp_config:ExperimentConfig):
+async def run_experiment(destination:Path,exp_config:ExperimentConfig)->Path:
     # first save the experiment configuration
     save_experiment_config(destination,exp_config)    
     q_path= exp_config.dataset
@@ -78,7 +78,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                         t_result = task_results[i]
                         question_data = data_subset[i]
                         result.update(question_data)
-                        if isinstance(t_result,BaseException):
+                        if isinstance(t_result,Exception):
                             result["error"]= str(t_result) or type(t_result).__name__
                             result["status"]="failed"
                         else:
@@ -98,7 +98,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                         result["exp_id"]=experiment_id
                         saved_result_path =await save_result(result,save_dir=destination)
 
-
+    return saved_result_path
 
     print(f"Saved results in {saved_result_path}")
 if __name__ == "__main__":
