@@ -95,7 +95,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig):
                         result["model"] = model
                         result["provider"] = provider
                         result["mode"] = mode
-
+                        result["exp_id"]=experiment_id
                         saved_result_path =await save_result(result,save_dir=destination)
 
 
