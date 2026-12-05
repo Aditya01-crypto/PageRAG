@@ -1,7 +1,7 @@
 '''Orchestration layer , passes the configuration '''
 from pathlib import Path
 from pagerag.eval.generation.experiment_manager import create_experiment_dir
-from pagerag.eval.generation.experiment_config import ExperimentConfig
+from pagerag.eval.generation.experiment_config import ExperimentConfig,get_experiment_config
 from pagerag.eval.generation.result_writer  import save_experiment_config,save_result
 from pagerag.eval.generation.dataset_loader import load_question_dataset
 from pagerag.eval.generation.rag_adapter import RAGAdapter
@@ -9,7 +9,6 @@ from pagerag.core.resources import get_all_resources
 from pagerag.core.schemas import QueryRequest,QueryResponse
 import asyncio
 from datetime import datetime,timezone
-import yaml
 #CONFIG
 provider ="ollama"
 modes = ["vector_only","hybrid","hybrid_rerank"]
@@ -20,16 +19,6 @@ dataset = Path('src/pagerag/eval/eval_set/test_eval.json')
 
 
 # helper function
-def get_experiment_config(expconfig_path:str|Path):
-    expconfig_path = Path(expconfig_path)
-    if  not (expconfig_path.is_file() and expconfig_path.suffix.lower() in {".yaml",".yml"}):
-        raise ValueError(f"Given path is not a yaml file, path:{expconfig_path}")
-    try:
-        with open(expconfig_path,"r",encoding="utf-8") as file:
-            config =yaml.safe_load(file)
-    except yaml.YAMLError as e:
-        raise ValueError(f"Syntax error in YAML File '{expconfig_path}' : {e}") from e
-    return ExperimentConfig(**config)
 
 # helper function
 def get_query_config(exp_config:ExperimentConfig):

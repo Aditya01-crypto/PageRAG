@@ -9,6 +9,19 @@ from pydantic import (
 )
 from typing import Annotated,TypeVar
 from pathlib import Path
+import yaml
+
+def get_experiment_config(expconfig_path:str|Path):
+    expconfig_path = Path(expconfig_path)
+    if  not (expconfig_path.is_file() and expconfig_path.suffix.lower() in {".yaml",".yml"}):
+        raise ValueError(f"Given path is not a yaml file, path:{expconfig_path}")
+    try:
+        with open(expconfig_path,"r",encoding="utf-8") as file:
+            config =yaml.safe_load(file)
+    except yaml.YAMLError as e:
+        raise ValueError(f"Syntax error in YAML File '{expconfig_path}' : {e}") from e
+    return ExperimentConfig(**config)
+
 
 T= TypeVar("T")
 
@@ -51,7 +64,7 @@ class ExperimentConfig(BaseModel):
     provider :LLMProvider
     models :UniqueNonEmptyList[NonEmptyStr] 
     modes :UniqueNonEmptyList[LLMMode]
-    evals_config :EvalConfig = Field(alias="eval")
+    eval_config :EvalConfig = Field(alias="eval")
     generation_config:GenerationConfig = Field(alias="gen")
     dataset : Path
 
