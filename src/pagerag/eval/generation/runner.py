@@ -68,6 +68,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig)->Path:
                         result:dict={}
                         t_result = task_results[i]
                         question_data = data_subset[i]
+                        question_id = question_data["question_id"]
                         result.update(question_data)
                         if isinstance(t_result,Exception):
                             result["error"]= str(t_result) or type(t_result).__name__
@@ -87,6 +88,7 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig)->Path:
                         result["provider"] = provider
                         result["mode"] = mode
                         result["exp_id"]=experiment_id
+                        result["gr_id"]=f"{experiment_id}_{provider}_{model}_{mode}_{question_id}"#generation result_id thus gr_id, initially i thought about grid 
                         saved_result_path =await save_result(result,save_dir=destination)
 
     print(f"Saved results in {saved_result_path}")
