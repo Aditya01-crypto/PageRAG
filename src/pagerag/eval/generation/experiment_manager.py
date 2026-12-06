@@ -1,14 +1,17 @@
 from pathlib import Path
 
-EXP_PARENT_DIR = Path("src/pagerag/eval/result")
+PARENT_DIR_NAME ='result'
+EXP_PARENT_DIR = Path(f"src/pagerag/eval/{PARENT_DIR_NAME}")
 
 def create_experiment_dir()->Path:
     '''Create New Experiment Directory and Returns the Path.
     Follows hardcoded format for experiment directory.
     Example: \'experiment_1\''''
     exp_number =[]
+
     if not EXP_PARENT_DIR.exists():
-        raise ValueError("EXPERIMENT PARENT DIRECTORY NOT FOUND")
+        EXP_PARENT_DIR.mkdir(parents=True)
+        print(f"Parent Experiment Directory created '{PARENT_DIR_NAME}' ")
 
     for sub_directory in EXP_PARENT_DIR.iterdir():
         if sub_directory.is_dir() and sub_directory.name.lower().startswith('experiment_') :

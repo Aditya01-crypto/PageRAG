@@ -9,18 +9,9 @@ from pagerag.core.resources import get_all_resources
 from pagerag.core.schemas import QueryRequest,QueryResponse
 import asyncio
 from datetime import datetime,timezone
-#CONFIG
-provider ="ollama"
-modes = ["vector_only","hybrid","hybrid_rerank"]
-models = ["gpt-oss:20b","qwen3:14b"]
-gen = {"top_k":8,"fetch_k":20,"token_limit":2000}
-eval = {"judge_model":"atla/selene-mini:q8_0","embedding_model":"bge-m3:latest"}
-dataset = Path('src/pagerag/eval/eval_set/test_eval.json')
-
 
 # helper function
 
-# helper function
 def get_query_config(exp_config:ExperimentConfig):
     config_template = exp_config.generation_config.model_dump()
     config_template["provider"] = exp_config.provider
@@ -35,9 +26,9 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig)->Path:
     query_template = get_query_config(exp_config)
     models = exp_config.models
     modes = exp_config.modes
-   
+    provider = exp_config.provider
     experiment_id = destination.name
-     # assumes status is success , changes to fail if err
+
     async with get_all_resources() as app_resources:
         adapter = RAGAdapter(app_resources)
         print(f"Generation Pipeline : \n")
@@ -98,13 +89,6 @@ async def run_experiment(destination:Path,exp_config:ExperimentConfig)->Path:
                         result["exp_id"]=experiment_id
                         saved_result_path =await save_result(result,save_dir=destination)
 
+    print(f"Saved results in {saved_result_path}")
     return saved_result_path
 
-    print(f"Saved results in {saved_result_path}")
-if __name__ == "__main__":
-    async def orchestrate():
-        exp_config = get_experiment_config("src/pagerag/eval/configs/default.yaml")        
-        print(exp_config)
-        exp_dir = create_experiment_dir()
-        await run_experiment(destination=exp_dir,exp_config=exp_config)
-asyncio.run(orchestrate())

@@ -2745,6 +2745,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "ragas" },
     { name = "rank-bm25" },
+    { name = "rich" },
     { name = "sentence-transformers" },
     { name = "slowapi" },
 ]
@@ -2761,6 +2762,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "ragas", specifier = ">=0.4.4" },
     { name = "rank-bm25", specifier = ">=0.2.2" },
+    { name = "rich", specifier = ">=15.0.0" },
     { name = "sentence-transformers", specifier = ">=6.1.0" },
     { name = "slowapi", specifier = ">=0.1.10" },
 ]

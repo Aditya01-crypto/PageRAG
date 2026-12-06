@@ -30,6 +30,7 @@ def create_judge_llm(model_name:str,client:AsyncOpenAI)->InstructorBaseRagasLLM:
         provider="openai", # openai compatibility endpoint , not the actual model provider
         client=client,
         max_tokens=4096,
+        temperature=0.0,
         mode = instructor.Mode.MD_JSON,
     )
     return  judge_llm
