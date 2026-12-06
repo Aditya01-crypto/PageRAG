@@ -1,7 +1,7 @@
 from pagerag.eval.evaluation.dataset_builder import build_ragas_input_dataset, filter_and_map_ragas_sample,load_generation_pipeline_result
 from pathlib import Path
 from pagerag.eval.generation.experiment_config import EvalConfig
-from pagerag.eval.evaluation.ragas_evaluator import RAGASEvaluator,create_judge_llm,create_judge_client
+from pagerag.eval.evaluation.ragas_evaluator import RAGASEvaluator,create_judge_llm,create_client
 from pagerag.eval.evaluation.result_writer import save_metric_result
 from pagerag.core.schemas import  LLMProvider
 import asyncio
@@ -25,7 +25,7 @@ async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destinat
     judge_model  = eval_config.judge_model
     embedding_model = eval_config.embedding_model
 
-    async with create_judge_client(judge_provider) as llmclient:
+    async with create_client(judge_provider) as llmclient:
         judge_llm = create_judge_llm(judge_model,client=llmclient)
         evaluator = RAGASEvaluator(judge_llm=judge_llm)
         
