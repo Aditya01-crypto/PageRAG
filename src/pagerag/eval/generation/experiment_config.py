@@ -60,7 +60,7 @@ class GenerationConfig(BaseModel):
 
 
 class ExperimentConfig(BaseModel):
-    model_config = ConfigDict(validate_assignment=True,extra="forbid")
+    model_config = ConfigDict(validate_assignment=True,extra="forbid",validate_by_name=True)
     provider :LLMProvider
     models :UniqueNonEmptyList[NonEmptyStr] 
     modes :UniqueNonEmptyList[LLMMode]
