@@ -91,9 +91,3 @@ async def recover_evalfailed_results(gen_result_path:Path,eval_result_path:Path,
 
 
 
-
-if __name__ == "__main__":
-    gen =Path("src/pagerag/eval/result/experiment_3/generation_result.jsonl")
-    eval_pat = Path("src/pagerag/eval/result/experiment_3/dummyscore.jsonl")
-    config = get_experiment_config()
-    asyncio.run(recover_evalfailed_results(gen_result_path=gen,eval_result_path=eval_pat,exp_config=config))

@@ -80,11 +80,3 @@ async def recover_failed_results(gen_result_path:Path,exp_config:ExperimentConfi
 
     save_recovery_result(gen_result_path,failed_result_ids,recovered_results=result_container,unique_key=gen_unique_key)
     print("Updated generation_pipeline result with recovery result")
-
-if __name__ == "__main__":
-    exp_config = load_recovery_config("src/pagerag/eval/result/experiment_1")
-    # prev_gen_result = get_previous_generation_result_path("src/pagerag/eval/result/experiment_1")
-    # print(prev_gen_result)
-    # print(exp_config)
-    dummy_gen_result_path = Path("src/pagerag/eval/result/experiment_2/dummy_generation_reslt.jsonl")
-    asyncio.run(recover_failed_results(dummy_gen_result_path,exp_config))
