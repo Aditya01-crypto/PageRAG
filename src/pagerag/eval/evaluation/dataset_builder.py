@@ -46,13 +46,3 @@ def build_ragas_input_dataset(mapped_gen_pipeline_result:list[dict])->Evaluation
     # automatically handles non key ragas sample values
     return EvaluationDataset.from_list(mapped_gen_pipeline_result)
 
-if __name__ == "__main__":
-    p = 'src/pagerag/eval/result/experiment_3/result.jsonl'
-    generation_rsult = load_generation_pipeline_result(p)
-    print(len(generation_rsult))
-    eval_records = filter_and_map_ragas_sample(generation_rsult)
-    print(eval_records[0])
-    print(len(eval_records))
-    ragas_input = build_ragas_input_dataset(eval_records)
-    print(len(ragas_input))
-    print(ragas_input[0])

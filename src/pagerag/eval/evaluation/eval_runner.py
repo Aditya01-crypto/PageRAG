@@ -5,6 +5,7 @@ from pagerag.eval.evaluation.ragas_evaluator import RAGASEvaluator,create_judge_
 from pagerag.eval.evaluation.result_writer import save_metric_result
 from pagerag.core.schemas import  LLMProvider
 import asyncio
+import uuid
 
 async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destination_dir:Path|str):
     destination_dir = Path(destination_dir)
@@ -57,7 +58,9 @@ async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destinat
                 result["provider"] = question_data['provider']
                 result["model"] = question_data["model"]
                 result["mode"] = question_data["mode"]
-                
+                result["gr_id"] = question_data["gr_id"]
+                result["er_id"] = str(uuid.uuid4())
+
                 metric_result = metric_result_container[i]
                 if isinstance(metric_result,Exception):
                     result["evaluation_status"] = "failed"
