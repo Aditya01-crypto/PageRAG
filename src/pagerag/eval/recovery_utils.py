@@ -4,10 +4,13 @@ import json
 eval_unique_key = "er_id"
 gen_unique_key ="gr_id"
 
+class MissingExperimentDirectory(ValueError):
+    '''Raised when experiment_directory doesn't exist'''
+
 def load_recovery_config(exp_dir:Path|str)->ExperimentConfig:
     exp_dir = Path(exp_dir)
     if not (exp_dir.is_dir()):
-        raise ValueError(f"{exp_dir} doesn't exist")
+        raise MissingExperimentDirectory(f"{exp_dir} doesn't exist")
 
     for file in exp_dir.iterdir():
         if file.name == "config.json":
@@ -21,7 +24,7 @@ def load_recovery_config(exp_dir:Path|str)->ExperimentConfig:
 
     if not data:
         raise ValueError("config.json is empty")
-    print(data)
+
     return ExperimentConfig(**data)
 
 def load_result(result_path:str|Path):
@@ -44,7 +47,7 @@ def get_previous_generation_result_path(exp_dir:Path|str)->Path:
     '''returns both path for generation pipeline result'''
     exp_dir = Path(exp_dir)
     if not (exp_dir.is_dir()):
-        raise ValueError(f"{exp_dir} doesn't exist")
+        raise MissingExperimentDirectory(f"{exp_dir} doesn't exist")
 
     gen_file=None
     for file in exp_dir.iterdir():
@@ -59,7 +62,7 @@ def get_previous_generation_result_path(exp_dir:Path|str)->Path:
 def get_previous_evaluation_result_path(exp_dir:Path|str)->Path:
     exp_dir = Path(exp_dir)
     if not (exp_dir.is_dir()):
-        raise ValueError(f"{exp_dir} doesn't exist")
+        raise MissingExperimentDirectory(f"{exp_dir} doesn't exist")
 
     eval_file=None
     for file in exp_dir.iterdir():
