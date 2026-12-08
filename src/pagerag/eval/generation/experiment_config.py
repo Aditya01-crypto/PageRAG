@@ -11,7 +11,7 @@ from typing import Annotated,TypeVar
 from pathlib import Path
 import yaml
 
-def get_experiment_config(expconfig_path:str|Path):
+def get_experiment_config(expconfig_path:str|Path="src/pagerag/eval/configs/default.yaml"):
     expconfig_path = Path(expconfig_path)
     if  not (expconfig_path.is_file() and expconfig_path.suffix.lower() in {".yaml",".yml"}):
         raise ValueError(f"Given path is not a yaml file, path:{expconfig_path}")
