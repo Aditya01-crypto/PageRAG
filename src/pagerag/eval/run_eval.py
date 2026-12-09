@@ -21,13 +21,13 @@ async def gen_pipeline(exp_dir:Path,exp_config:ExperimentConfig)->Path:
     console.rule("[bold green]Generation Pipeline Ends[/bold green]")
     return generation_pipeline_result
 
-async def eval_pipeline(gen_pipe_result_path:Path,exp_dir:Path,eval_config:EvalConfig)->Path:
+async def eval_pipeline(gen_pipe_result_path:Path,exp_dir:Path,eval_config:EvalConfig,resume_eval:bool=False)->Path:
     console.rule("\n[bold yellow]Evaluation Pipeline Starts[/bold yellow]")
-    p = await run_eval(gen_pipe_result_path=gen_pipe_result_path,eval_config=eval_config,destination_dir=exp_dir)
+    p = await run_eval(gen_pipe_result_path=gen_pipe_result_path,eval_config=eval_config,destination_dir=exp_dir,resume_eval=resume_eval)
     console.rule("\n[bold green]Evaluation Pipeline Ends[/bold green]")
     return p
 
-async def main(exp_dir:Path|None=None,pipeline:PipelineStage|None=None,retry:bool=False)->None:
+async def main(exp_dir:Path|None=None,pipeline:PipelineStage|None=None,retry:bool=False,resume_eval:bool=False)->None:
     if retry:
         if not exp_dir:
             raise ValueError("In retry phase , exp_dir should be specified")
@@ -86,8 +86,9 @@ async def main(exp_dir:Path|None=None,pipeline:PipelineStage|None=None,retry:boo
             else:
                 eval_config = exp_config.eval_config
                 prev_gen_result_path= get_previous_generation_result_path(exp_dir)
-                await eval_pipeline(prev_gen_result_path,exp_dir,eval_config)
+                await eval_pipeline(prev_gen_result_path,exp_dir,eval_config,resume_eval)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    exp_dir = Path('src/pagerag/eval/result/experiment_1')
+    asyncio.run(main(exp_dir=exp_dir,pipeline='eval',resume_eval=True))

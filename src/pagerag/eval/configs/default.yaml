@@ -9,4 +9,4 @@ eval:
   provider: "ollama"
   judge_model: "selene-32k:latest"
   embedding_model: "bge-m3:latest"
-dataset: "src/pagerag/eval/eval_set/test_eval.json"
+dataset: "src/pagerag/eval/eval_set/questions.json"

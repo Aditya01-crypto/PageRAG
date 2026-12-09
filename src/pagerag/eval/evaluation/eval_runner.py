@@ -6,20 +6,34 @@ from pagerag.eval.evaluation.result_writer import save_metric_result
 from pagerag.core.schemas import  LLMProvider
 import asyncio
 import uuid
+from pagerag.eval.recovery_utils import load_result
 
-async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destination_dir:Path|str):
+async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destination_dir:Path|str,resume_eval:bool=False):
     destination_dir = Path(destination_dir)
+    gen_pipe_result_path = Path(gen_pipe_result_path)
     if not destination_dir.is_dir():
         raise ValueError(f"Given destination directory path doesn't exists, given path: {destination_dir}")
-
     generation_pipeline_result = load_generation_pipeline_result(gen_pipe_result_path)
     print(f"Total records of Generation Pipeline Result: ",len(generation_pipeline_result))
-    filtered_gpipe_result = filter_and_map_ragas_sample(generation_pipeline_result)
-    print(f"Total successful records for building evaluation dataset: ",len(filtered_gpipe_result))
+
+    if resume_eval:
+        existing_eval_path = destination_dir/"score.jsonl"
+        existing_eval_result = load_result(existing_eval_path)
+        evaluated_gr_ids = {record["gr_id"] for record in existing_eval_result}
+        remaining_genpipeline_result =[record for record in generation_pipeline_result if record['gr_id'] not in evaluated_gr_ids]
+        filtered_gpipe_result = filter_and_map_ragas_sample(remaining_genpipeline_result)
+        print(f"After fetching already evaluated result ,total successful records for building evaluation dataset from remaining generation pipeline result that are to be evaluated : ",len(filtered_gpipe_result))
+    else:
+        filtered_gpipe_result = filter_and_map_ragas_sample(generation_pipeline_result)
+
+        print(f"Total successful records for building evaluation dataset: ",len(filtered_gpipe_result))
 
     evaluation_dataset = build_ragas_input_dataset(filtered_gpipe_result)
     
     if len(evaluation_dataset)<1:
+        if resume_eval:
+            print("No remaining records to evaluate.")
+            return destination_dir / "score.jsonl"
         raise ValueError("Not enough data to run evaluation ")
 
     judge_provider : LLMProvider = eval_config.provider
@@ -62,9 +76,12 @@ async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destinat
                 result["er_id"] = str(uuid.uuid4())
 
                 metric_result = metric_result_container[i]
+                
                 if isinstance(metric_result,Exception):
                     result["evaluation_status"] = "failed"
                     result["evaluation_error"] = f"{type(metric_result).__name__}: {metric_result}"
+                elif isinstance(metric_result,BaseException):
+                    raise metric_result
                 else:
                     result["evaluation_status"] =  "success"
                     result.update(metric_result)
