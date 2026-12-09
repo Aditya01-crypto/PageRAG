@@ -7,6 +7,7 @@ from pagerag.eval.generation.experiment_manager import create_experiment_dir
 from pagerag.eval.generation.experiment_config import ExperimentConfig,get_experiment_config,EvalConfig
 from pathlib import Path
 from pagerag.eval.recovery_utils import load_recovery_config,MissingExperimentDirectory,get_previous_evaluation_result_path,get_previous_generation_result_path
+from pagerag.eval.reporting.report_generation import generate_report
 from rich.console import Console
 import asyncio
 from typing import Literal
@@ -17,15 +18,15 @@ stages = {"gen","eval"}
 
 async def gen_pipeline(exp_dir:Path,exp_config:ExperimentConfig)->Path:
     console.rule("[bold cyan]Generation Pipeline Begins[/bold cyan]")
-    generation_pipeline_result = await run_experiment(destination=exp_dir,exp_config=exp_config)
+    generation_pipeline_result_path = await run_experiment(destination=exp_dir,exp_config=exp_config)
     console.rule("[bold green]Generation Pipeline Ends[/bold green]")
-    return generation_pipeline_result
+    return generation_pipeline_result_path
 
 async def eval_pipeline(gen_pipe_result_path:Path,exp_dir:Path,eval_config:EvalConfig,resume_eval:bool=False)->Path:
     console.rule("\n[bold yellow]Evaluation Pipeline Starts[/bold yellow]")
-    p = await run_eval(gen_pipe_result_path=gen_pipe_result_path,eval_config=eval_config,destination_dir=exp_dir,resume_eval=resume_eval)
+    eval_pipeline_result_path = await run_eval(gen_pipe_result_path=gen_pipe_result_path,eval_config=eval_config,destination_dir=exp_dir,resume_eval=resume_eval)
     console.rule("\n[bold green]Evaluation Pipeline Ends[/bold green]")
-    return p
+    return eval_pipeline_result_path
 
 async def main(exp_dir:Path|None=None,pipeline:PipelineStage|None=None,retry:bool=False,resume_eval:bool=False)->None:
     if retry:
@@ -92,3 +93,4 @@ async def main(exp_dir:Path|None=None,pipeline:PipelineStage|None=None,retry:boo
 if __name__ == "__main__":
     exp_dir = Path('src/pagerag/eval/result/experiment_1')
     asyncio.run(main(exp_dir=exp_dir,pipeline='eval',resume_eval=True))
+    generate_report(exp_dir,show=False)

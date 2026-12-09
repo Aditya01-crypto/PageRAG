@@ -8,9 +8,6 @@ def load_score_and_config(exp_dir:Path|str)->tuple[ExperimentConfig,pd.DataFrame
     config_data = load_recovery_config(exp_dir)
     score_path = get_previous_evaluation_result_path(exp_dir)
     score_df = pd.read_json(score_path,lines=True)
-    print(score_df.head(5))
-    print(score_df.describe())
-    print(score_df.columns)
     return config_data,score_df
 
 
