@@ -585,15 +585,10 @@ These results indicate that retrieval configuration and generation model selecti
 
 ## Roadmap
 
-- Inspect the baseline experiment results and document observations.
-- Run targeted retrieval and generation optimization experiments,
-  comparing each against the saved baseline.
 - Add a command-line interface for running generation, evaluation,
   recovery and reporting workflows.
 - Expand the evaluation dataset and add more varied documents and
   question types.
 - Explore configurable chunk size and overlap.
-- Investigate BM25 index persistence or incremental updates for larger
-  document collections.
 - Add OCR support for scanned PDFs.
 - Add API authentication.
