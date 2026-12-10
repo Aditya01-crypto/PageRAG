@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 from pagerag.eval.generation.experiment_config import ExperimentConfig
 
-def load_score_and_config(exp_dir:Path|str)->tuple[ExperimentConfig,pd.DataFrame]:
+def load_config_and_score(exp_dir:Path|str)->tuple[ExperimentConfig,pd.DataFrame]:
     '''returns a collection of config_data and score data in form of  tuple[dict,DataFrame] '''
     config_data = load_recovery_config(exp_dir)
     score_path = get_previous_evaluation_result_path(exp_dir)

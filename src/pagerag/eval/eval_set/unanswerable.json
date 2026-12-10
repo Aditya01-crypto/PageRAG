@@ -8,7 +8,7 @@
     },
     {
         "question_id": 2,
-        "question": "What is the capital of France? ",
+        "question": "What is the capital of USA? ",
         "type": "off_corpus",
         "expected_behavior":"refuse",
         "source": null

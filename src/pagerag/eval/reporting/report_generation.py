@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from pagerag.eval.reporting.data_loader import load_score_and_config
+from pagerag.eval.reporting.data_loader import load_config_and_score
 from pagerag.eval.reporting.analysis import filter_successful_score,average_score_groupby_questiontype_and_mode,average_score_groupby_model_and_mode
 from pagerag.eval.reporting.visualizer import plot_question_type_comparison,plot_model_comparison,generate_color_map
 from pathlib import Path
@@ -35,7 +35,7 @@ def generate_summary(modelmode:pd.DataFrame,questypmode:pd.DataFrame,destination
 
 def generate_report(exp_dir:Path|str,show:bool=False)->None:
     exp_dir = Path(exp_dir)
-    config , score = load_score_and_config(exp_dir)
+    config , score = load_config_and_score(exp_dir)
     score = filter_successful_score(score)
 
     if  score.empty:
