@@ -488,6 +488,39 @@ filenames may evolve as the project develops.
 ├── pyproject.toml                         # Project metadata, dependencies, and tooling configuration
 └── README.md                              # Project overview, architecture, setup, and usage documentation
 ```
+## Generation Evaluation Results
+
+Generation quality was evaluated using two RAGAS metrics:
+
+- **Faithfulness:** Measures whether the claims made in a generated answer are supported by the retrieved context.
+- **Answer Relevancy:** Measures how relevant the generated answer is to the original question.
+
+The experiment evaluated two Ollama models across three retrieval configurations using the same 30-question evaluation dataset.
+
+### Results
+
+| Retrieval Mode | Model | Faithfulness | Answer Relevancy |
+| :--- | :--- | :---: | :---: |
+| Vector Only | `gpt-oss:20b` | 0.6742 | 0.7964 |
+| Vector Only | `qwen3:14b` | 0.7348 | 0.8365 |
+| Hybrid | `gpt-oss:20b` | 0.7490 | 0.8511 |
+| Hybrid | `qwen3:14b` | 0.8129 | 0.8566 |
+| Hybrid + Reranking | `gpt-oss:20b` | 0.7978 | 0.8148 |
+| Hybrid + Reranking | `qwen3:14b` | 0.9437 | 0.8688 |
+
+### Observations
+
+- Hybrid retrieval improved faithfulness and answer relevancy for both generation models compared with vector-only retrieval.
+- Hybrid retrieval with reranking achieved the highest faithfulness for both models.
+- `qwen3:14b` achieved higher faithfulness and answer relevancy than `gpt-oss:20b` across all three retrieval configurations.
+- Reranking had different effects on answer relevancy across the two models: it improved `qwen3:14b`'s score but reduced `gpt-oss:20b`'s score compared with standard hybrid retrieval.
+
+These results indicate that retrieval configuration and generation model selection both influence the quality of generated answers.
+
+### Evaluation Limitations
+
+- RAGAS metrics use an LLM-based judge and should be interpreted as evaluation estimates rather than definitive measures of factual correctness. In particular, faithfulness scores can be affected by the judge's ability to identify and verify claims against retrieved evidence.
+- The experiment uses a 30-question evaluation dataset, so these results are descriptive and should not be treated as statistically conclusive.
 
 ## Design notes
 
