@@ -21,6 +21,8 @@ async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destinat
         existing_eval_result = load_result(existing_eval_path)
         evaluated_gr_ids = {record["gr_id"] for record in existing_eval_result}
         remaining_genpipeline_result =[record for record in generation_pipeline_result if record['gr_id'] not in evaluated_gr_ids]
+        if not remaining_genpipeline_result:
+            raise ValueError("No gen pipeline result record  found that are left to be evaluated!")
         filtered_gpipe_result = filter_and_map_ragas_sample(remaining_genpipeline_result)
         print(f"After fetching already evaluated result ,total successful records for building evaluation dataset from remaining generation pipeline result that are to be evaluated : ",len(filtered_gpipe_result))
     else:
@@ -44,7 +46,8 @@ async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destinat
         judge_llm = create_judge_llm(judge_model,client=llmclient)
         embedding_model = create_embedding_model(embedding_model_name,client=llmclient)
         evaluator = RAGASEvaluator(judge_llm=judge_llm,embedding_model=embedding_model)
-        
+        semaphore = asyncio.Semaphore(1)
+
         total_samples = len(evaluation_dataset)
         batch_size = 4
         batch_id=1
@@ -55,7 +58,7 @@ async def run_eval(gen_pipe_result_path:Path|str,eval_config:EvalConfig,destinat
             question_subset = filtered_gpipe_result[start:start+batch_size]
             print(f"Processing batch {batch_id} , total question in this batch :  {len(sample_subset)}")
 
-            tasks = [evaluator.evaluate_sample(sample) for sample in sample_subset ]#type: ignore
+            tasks = [evaluator.evaluate_sample(sample,semaphore) for sample in sample_subset ]#type: ignore
             metric_results = await asyncio.gather(*tasks,return_exceptions=True)
 
             metric_result_container.extend(metric_results)
