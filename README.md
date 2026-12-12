@@ -322,8 +322,6 @@ correctness. RAGAS judge outputs can be imperfect, so low-scoring and
 surprising examples should also be inspected at the question,
 retrieved-context, and generated-answer level.
 
-**Experiment observations and optimization results will be added after
-the baseline results have been inspected.**
 
 ## Configuration and environment variables
 
