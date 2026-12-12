@@ -10,7 +10,8 @@ from pagerag.eval.recovery_utils import load_recovery_config,MissingExperimentDi
 from pagerag.eval.reporting.report_generation import generate_report
 from rich.console import Console
 import asyncio
-from typing import Literal
+from typing import Literal,cast
+import argparse
 
 console = Console()
 PipelineStage =Literal["gen","eval"]
@@ -89,8 +90,69 @@ async def main(exp_dir:Path|None=None,pipeline:PipelineStage|None=None,retry:boo
                 prev_gen_result_path= get_previous_generation_result_path(exp_dir)
                 await eval_pipeline(prev_gen_result_path,exp_dir,eval_config,resume_eval)
 
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pagerag-eval",
+        description="Run PageRAG generation and evaluation pipelines, retry failed items, resume evaluations, or generate reports.",
+    )
+    parser.add_argument(
+        "--exp-dir",
+        type=Path,
+        default=None,
+        help="Path to the experiment directory. Created automatically if omitted on a new run.",
+    )
+    parser.add_argument(
+        "--pipeline",
+        choices=["gen", "eval"],
+        default=None,
+        help="Pipeline stage to run ('gen' or 'eval'). Omit to run both sequentially.",
+    )
+    parser.add_argument(
+        "--retry",
+        action="store_true",
+        help="Retry items marked as failed in existing generation or evaluation JSONL results (requires --exp-dir).",
+    )
+    parser.add_argument(
+        "--resume-eval",
+        action="store_true",
+        help="Resume an incomplete evaluation run against existing generation results.",
+    )
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help="Generate the evaluation report for --exp-dir instead of running a pipeline.",
+    )
+    parser.add_argument(
+        "--no-show",
+        action="store_true",
+        help="When used with --report, generate the report without opening/displaying it.",
+    )
+    return parser
+
+def cli_entrypoint() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    try:
+        if args.report:
+            if not args.exp_dir :
+                raise ValueError("Report generation requires exp_dir , specify it via --exp-dir")
+            report_dir = args.exp_dir 
+
+            generate_report(exp_dir=report_dir, show=not args.no_show)
+            return
+
+        pipeline_stage = cast(PipelineStage | None, args.pipeline)
+        asyncio.run(
+            main(
+                exp_dir=args.exp_dir,
+                pipeline=pipeline_stage,
+                retry=args.retry,
+                resume_eval=args.resume_eval,
+            )
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
 
 if __name__ == "__main__":
-    exp_dir = Path('src/pagerag/eval/result/experiment_1')
-    asyncio.run(main(exp_dir=exp_dir,pipeline='eval',resume_eval=True))
-    generate_report(exp_dir,show=False)
+    cli_entrypoint()
