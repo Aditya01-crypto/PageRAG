@@ -7,12 +7,13 @@ from pagerag.core.schemas import LLMProvider
 from contextlib import asynccontextmanager
 from ragas.metrics.collections import Faithfulness,ContextPrecision,ContextRecall,AnswerRelevancy
 from ragas import SingleTurnSample
-
+from contextlib import nullcontext
+import asyncio
 
 @asynccontextmanager
 async def create_client(provider:LLMProvider="ollama"):
     if provider == "ollama":
-        client = AsyncOpenAI(api_key="ollama",base_url=settings.OLLAMA_BASE_URL,max_retries=0,timeout=120.0)
+        client = AsyncOpenAI(api_key="ollama",base_url=settings.OLLAMA_BASE_URL,max_retries=0,timeout=300.0)
     elif provider == "gemini":
         client = AsyncOpenAI(api_key=settings.GEMINI_API_KEY,base_url=settings.GEMINI_BASE_URL,max_retries=0,timeout=120.0)
     elif provider == "openai":
@@ -29,9 +30,10 @@ def create_judge_llm(model_name:str,client:AsyncOpenAI)->InstructorBaseRagasLLM:
         model=model_name,
         provider="openai", # openai compatibility endpoint , not the actual model provider
         client=client,
-        max_tokens=4096,
+        max_tokens=8192,
         temperature=0.0,
         mode = instructor.Mode.MD_JSON,
+        frequency_penalty=0.3
     )
     return  judge_llm
 
@@ -55,23 +57,25 @@ class RAGASEvaluator:
         if self.embedding_model:
             self.answer_relevancy =AnswerRelevancy(llm=self.judge_llm,embeddings=self.embedding_model)
 
-    async def evaluate_sample(self,sample:SingleTurnSample)->dict:
-        scores ={}
-        faith_result = await self.faithfulness.ascore(user_input=sample.user_input,response=sample.response,retrieved_contexts=sample.retrieved_contexts)#type: ignore
+    async def evaluate_sample(self,sample:SingleTurnSample,semaphore:asyncio.Semaphore|None = None)->dict:
+        ctx = semaphore if semaphore is not None else nullcontext()
+        async with ctx:
+            scores ={}
+            faith_result = await self.faithfulness.ascore(user_input=sample.user_input,response=sample.response,retrieved_contexts=sample.retrieved_contexts)#type: ignore
 
-        scores["faithfulness"] = faith_result.value
-        
-        c_precision_result =await self.context_precision.ascore(user_input=sample.user_input,reference=sample.reference,retrieved_contexts=sample.retrieved_contexts)#type:ignore
+            scores["faithfulness"] = faith_result.value
+            
+            c_precision_result =await self.context_precision.ascore(user_input=sample.user_input,reference=sample.reference,retrieved_contexts=sample.retrieved_contexts)#type:ignore
 
-        scores["context_precision"] = c_precision_result.value
+            scores["context_precision"] = c_precision_result.value
 
-        c_recall_result = await self.context_recall.ascore(user_input=sample.user_input,reference=sample.reference,retrieved_contexts=sample.retrieved_contexts)#type:ignore
-        scores["context_recall"] = c_recall_result.value
+            c_recall_result = await self.context_recall.ascore(user_input=sample.user_input,reference=sample.reference,retrieved_contexts=sample.retrieved_contexts)#type:ignore
+            scores["context_recall"] = c_recall_result.value
 
-        if self.embedding_model:
-            answer_relevancy_score = await self.answer_relevancy.ascore(user_input=sample.user_input,response=sample.response)#type:ignore 
-            scores["answer_relevancy"] = answer_relevancy_score.value
-        
-        return scores 
+            if self.embedding_model:
+                answer_relevancy_score = await self.answer_relevancy.ascore(user_input=sample.user_input,response=sample.response)#type:ignore 
+                scores["answer_relevancy"] = answer_relevancy_score.value
+            
+            return scores 
 
         
