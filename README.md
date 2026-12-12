@@ -10,6 +10,55 @@ information. The project supports three retrieval modes and includes a
 repeatable generation and RAGAS evaluation workflow for measuring
 retrieval and answer quality.
 
+## Table of Contents
+
+- [Features](#features)
+- [Retrieval Strategies](#retrieval-strategies)
+- [How It Works](#how-it-works)
+  - [Document Ingestion](#document-ingestion)
+  - [Query and Generation](#query-and-generation)
+  - [Core Retrieval Components](#core-retrieval-components)
+- [API](#api)
+  - [Query Request](#query-request)
+  - [Example Requests](#example-requests)
+- [Evaluation Pipeline](#evaluation-pipeline)
+  - [Experiment Design](#experiment-design)
+  - [Generation Records](#generation-records)
+  - [RAGAS Evaluation](#ragas-evaluation)
+    - [Evaluation Models](#evaluation-models)
+    - [Why Use a Separate Evaluation Embedding Model?](#why-use-a-separate-evaluation-embedding-model)
+    - [Judge Configuration](#judge-configuration)
+  - [Evaluation Recovery and Resume](#evaluation-recovery-and-resume)
+  - [Experiment Artifacts](#experiment-artifacts)
+  - [Reporting](#reporting)
+- [Configuration and Environment Variables](#configuration-and-environment-variables)
+- [Reproducing the Evaluation](#reproducing-the-evaluation)
+  - [Hardware](#hardware)
+  - [Dataset](#dataset)
+  - [Download the Required Ollama Models](#1-download-the-required-ollama-models)
+  - [Create the 32K-Context Judge Model](#2-create-the-32k-context-judge-model)
+  - [Experiment Configuration](#3-experiment-configuration)
+  - [Customizing the Experiment](#customizing-the-experiment)
+  - [Evaluation Execution](#4-evaluation-execution)
+ 
+- [Setup](#setup)
+- [Project Structure](#project-structure)
+- [Evaluation Results](#evaluation-results)
+  - [Results by Generation Model and Retrieval Mode](#results-by-generation-model-and-retrieval-mode)
+  - [Results by Question Category and Retrieval Mode](#results-by-question-category-and-retrieval-mode)
+  - [Overall Observations](#overall-observations)
+  - [Evaluation Limitations](#evaluation-limitations)
+- [Evaluation Debugging and Improvements](#evaluation-debugging-and-improvements)
+  - [Investigating Inconsistent Retrieval Evaluation Scores](#1-investigating-inconsistent-retrieval-evaluation-scores)
+  - [Identifying Repetitive Judge Generation](#2-identifying-repetitive-judge-generation)
+  - [Reducing Repetitive Generation with Frequency Penalty](#3-reducing-repetitive-generation-with-frequency-penalty)
+  - [Handling Ollama Evaluation Concurrency](#4-handling-ollama-evaluation-concurrency)
+  - [Outcome](#5-outcome)
+- [Design Notes](#design-notes)
+- [Lessons from Building It](#lessons-from-building-it)
+- [Known Limitations](#known-limitations)
+- [Roadmap](#roadmap)
+
 ## Features
 
 - PDF and DOCX document ingestion.
@@ -128,7 +177,7 @@ server is running.
 | `DELETE` | `/documents/{doc_name}` | Delete a document and its chunks. |
 | `POST` | `/query/` | Ask a question and receive an answer with source information. |
 | `POST` | `/query/stream` | Stream an answer using server-sent events. |
-| `POST` | `/query/chunks` | Inspect retrieved chunks without invoking the generation LLM. |
+| `POST` | `/query/chunks` | Inspect retrieved chunks without invoking the generation LLM. Only in DEBUG mode |
 
 ### Query request
 
@@ -198,24 +247,42 @@ to run from Python without requiring the API server to be running.
 
 ### Experiment design
 
-The current evaluation dataset contains 30 questions divided into three
-categories:
+The evaluation dataset contains 30 manually curated questions derived
+from three commercially published books.
+
+Questions and reference answers were independently authored using
+information from the source documents. The reference answers are
+paraphrased rather than reproduced verbatim.
+
+Each question includes:
+- A question ID.
+- A question.
+- A human-written reference answer (ground truth).
+- A question category.
+- Source document metadata.
+- Supporting chapter and page references.
+
+The dataset covers three question categories:
 
 | Question category | Number of questions | What it tests |
 | :--- | :---: | :--- |
 | `exact_term` | 10 | Retrieval of specific terminology, names, identifiers, or phrases. |
-| `vector_search` | 10 | Semantic retrieval when the question and source wording may differ. |
-| `multi_chunk` | 10 | Retrieval of information that may be distributed across multiple chunks. |
+| `semantic` | 10 | Semantic retrieval when the question wording differs from the source wording. |
+| `multi_chunk` | 10 | Retrieval of information distributed across multiple document chunks. |
 
 The generation experiment compares:
 
-- **Generation models:** `gpt-oss:20b` and `qwen3:14b` (through Ollama
-  in the current experiment).
+- **Generation models:** `gpt-oss:20b` and `qwen3:14b`, using Ollama.
 - **Retrieval modes:** `vector_only`, `hybrid`, and `hybrid_rerank`.
 - **Question set:** 30 questions.
 
-This produces 30 × 2 × 3 = **180 generation cases** for a complete
-experiment.
+This produces:
+
+30 questions × 2 generation models × 3 retrieval modes =
+**180 generation cases**.
+
+Both generation models are evaluated against the same questions,
+reference answers, and retrieval configurations.
 
 ### Generation records
 
@@ -231,7 +298,10 @@ successful records.
 
 ### RAGAS evaluation
 
-The current evaluation uses RAGAS `0.4.4` and four metrics:
+The evaluation pipeline uses RAGAS `0.4.4` to assess retrieval quality
+and generated-answer quality.
+
+Four metrics are used:
 
 | Metric | What it measures |
 | :--- | :--- |
@@ -240,21 +310,67 @@ The current evaluation uses RAGAS `0.4.4` and four metrics:
 | **Context Recall** | Whether the retrieved context contains the information needed to support the reference answer. |
 | **Answer Relevancy** | Whether the generated answer addresses the user's question. |
 
-The current evaluation configuration uses:
+#### Evaluation models
 
-- **Judge LLM:** `atla/selene-mini:q8_0` through Ollama.
-- **Evaluation embedding model:** `bge-m3:latest` through Ollama.
+The evaluation pipeline uses two separate models:
 
-These evaluation models have different roles from the retrieval models:
+- **Judge LLM:** `selene-32k:latest`, based on `atla/selene-mini:q8_0`.
+- **Evaluation embedding model:** `bge-m3:latest`.
+
+The judge model was selected because Atla Selene Mini is specifically
+post-trained as a language model judge rather than being a general-purpose
+chat model.
+
+Its technical report describes evaluation across 11 benchmarks covering
+absolute scoring, classification, and pairwise preference tasks. It
+also produces critiques alongside judgments, making it useful for
+investigating evaluation decisions.
+
+The model is based on Llama 3.1 8B and was trained using supervised
+fine-tuning and a DPO-based objective with synthetically generated
+critiques.
+
+References:
+- [Atla Selene Mini paper](https://arxiv.org/abs/2501.17195)
+- [Atla Selene Mini model card](https://huggingface.co/AtlaAI/Selene-1-Mini-Llama-3.1-8B)
+- [Atla Selene Mini introduction](https://huggingface.co/blog/AtlaAI/selene-1-mini)
+
+The model was run locally through Ollama to keep the evaluation
+workflow local and avoid sending evaluation inputs to an external
+LLM API.
+
+#### Why use a separate evaluation embedding model?
+
+The embedding models used by the application and the evaluation
+pipeline serve different purposes:
 
 - `all-MiniLM-L6-v2` embeds document chunks and queries for PageRAG
   retrieval.
 - `cross-encoder/ms-marco-MiniLM-L-6-v2` reranks retrieved candidates.
-- `atla/selene-mini:q8_0` acts as the RAGAS judge.
+- `selene-32k:latest` acts as the RAGAS judge.
 - `bge-m3:latest` supplies embeddings for RAGAS evaluation.
 
-The RAGAS evaluation embedding model does not replace the application's
+The RAGAS embedding model does not replace the application's
 retrieval embedding model.
+
+#### Judge configuration
+
+The judge model uses a 32K context window and the following
+generation settings:
+
+- Context window: `32768`
+- Maximum output tokens: `8192`
+- Temperature: `0.0`
+- Frequency penalty: `0.3`
+- Structured output mode: `instructor.Mode.MD_JSON`
+- Evaluation concurrency: `1`
+
+The frequency penalty was introduced after investigating repetitive
+judge outputs. The change helped reduce repeated text and improved
+the stability of the evaluation runs.
+
+The evaluation pipeline also serializes judge requests when using
+Ollama to avoid excessive concurrent requests and request timeouts.
 
 ### Evaluation recovery and resume
 
@@ -274,6 +390,7 @@ score back to its generation result.
 
 Failed generation records are handled by the generation recovery flow;
 they are not passed to RAGAS as successful samples.
+
 
 ### Experiment artifacts
 
@@ -356,14 +473,41 @@ Leave an API key empty if that provider is not being used. Do not commit
 The application settings load `.env` using UTF-8 encoding and ignore
 extra environment variables not declared in the settings model.
 
-### Ollama models
+## Reproducing the evaluation
 
-For the current local experiment, Ollama provides the generation, judge,
-and evaluation-embedding models. Make sure Ollama is running and that
-the required models are available locally before starting the
-experiment.
+The following setup describes the local environment and model
+configuration used for the evaluation experiment.
 
-The model names used by the current experiment include:
+
+#### Hardware
+
+The experiments were performed on a machine with:
+
+- GPU VRAM: 16 GB
+- Local inference runtime: Ollama
+
+Model loading and evaluation were performed with this hardware
+configuration. Actual inference performance and memory usage may
+vary depending on the GPU, Ollama version, model quantization,
+context window, and other running processes.
+
+#### Dataset
+The source materials used to construct the dataset are:
+
+- *Unlimited Memory*
+- *Robust Python*
+- *The Laws of Human Nature*
+
+The original copyrighted source documents are not distributed
+with this repository. The dataset contains independently written
+questions, paraphrased reference answers, and source-location
+metadata.
+
+#### 1. Download the required Ollama models
+
+Install Ollama and make sure the Ollama service is running.
+
+Download the generation, judge, and evaluation embedding models:
 
 ```bash
 ollama pull gpt-oss:20b
@@ -372,8 +516,118 @@ ollama pull atla/selene-mini:q8_0
 ollama pull bge-m3:latest
 ```
 
-Model availability and hardware requirements depend on the machine
-running Ollama.
+The generation models are:
+- `gpt-oss:20b`
+- `qwen3:14b`
+
+The judge model is based on the `Q8_0` quantized `atla/selene-mini:q8_0` model.
+
+#### 2. Create the 32K-context judge model
+
+The evaluation uses a custom Ollama model derived from `atla/selene-mini:q8_0`, with its context window configured to 32K.
+
+Create a file named `Modelfile`:
+
+```bash
+printf "FROM atla/selene-mini:q8_0\nPARAMETER num_ctx 32768\n" > Modelfile
+```
+
+Create the custom model:
+
+```bash
+ollama create selene-32k:latest -f Modelfile
+```
+
+This creates the `selene-32k:latest` model used by the evaluation configuration.
+
+#### 3. Experiment configuration
+
+The experiment configuration used for the evaluation:
+
+```yaml
+provider: ollama
+
+modes:
+  - vector_only
+  - hybrid
+  - hybrid_rerank
+
+models:
+  - gpt-oss:20b
+  - qwen3:14b
+
+gen:
+  top_k: 8
+  fetch_k: 20
+  token_limit: 2000
+
+eval:
+  provider: ollama
+  judge_model: selene-32k:latest
+  embedding_model: bge-m3:latest
+
+dataset: src/pagerag/eval/eval_set/questions.json
+```
+
+#### Customizing the Experiment
+
+Want to run experiments with different generation models, judge models, or retrieval configurations? 
+You can customize the evaluation setup by editing default.yaml, located in src/pagerag/eval/configs/.
+
+For example, you can:
+- Change the generation models being evaluated.
+- Switch the LLM provider.
+- Select a different RAGAS judge model.
+- Change the evaluation embedding model.
+- Adjust retrieval parameters such as `top_k` and `fetch_k`.
+- Modify the retrieval modes included in the experiment.
+
+The evaluation pipeline reads these settings from the configuration file, so you can experiment with different setups without modifying the pipeline implementation.
+
+#### 4. Evaluation execution
+
+After installing the project dependencies and configuring the environment, run the evaluation cli entry point:
+
+#### Common CLI Commands (`eval-rag`)
+
+| Goal | Command |
+| :--- | :--- |
+| **Full run (auto `exp_dir`, `gen` + `eval`)** | `uv run eval-rag` |
+| **Full run in a specific directory** | `uv run eval-rag --exp-dir src/pagerag/eval/result/experiment_1` |
+| **Run only generation** | `uv run eval-rag --pipeline gen --exp-dir src/pagerag/eval/result/experiment_1` |
+| **Run only evaluation** | `uv run eval-rag --pipeline eval --exp-dir src/pagerag/eval/result/experiment_1` |
+| **Resume pending evaluations** | `uv run eval-rag --pipeline eval --resume-eval --exp-dir src/pagerag/eval/result/experiment_1` |
+| **Retry failed `gen` & `eval` items** | `uv run eval-rag --retry --exp-dir src/pagerag/eval/result/experiment_1` |
+| **Retry only failed `eval` items** | `uv run eval-rag --retry --pipeline eval --exp-dir src/pagerag/eval/result/experiment_1` |
+| **Generate & show report** | `uv run eval-rag --report --exp-dir src/pagerag/eval/result/experiment_1` |
+
+The experiment runner uses the configured dataset, generation
+models, and retrieval modes to produce generation records.
+
+The evaluation stage then scores the successful generation records
+using the configured RAGAS metrics.
+
+The pipeline supports incremental JSONL persistence, failed-record
+recovery, and resuming interrupted evaluations.
+
+### Purpose of each Ollama models
+
+The evaluation uses Ollama for local generation, judging, and
+evaluation embeddings.
+
+| Purpose | Model |
+| :--- | :--- |
+| Generation | `gpt-oss:20b` |
+| Generation | `qwen3:14b` |
+| Judge | `selene-32k:latest` |
+| Judge base model | `atla/selene-mini:q8_0` |
+| Evaluation embeddings | `bge-m3:latest` |
+
+The judge model is a custom Ollama model created from
+`atla/selene-mini:q8_0` with a 32K context window.
+
+See [Reproducing the evaluation](#reproducing-the-evaluation)
+for model download and setup instructions.
 
 ## Setup
 
@@ -486,39 +740,290 @@ filenames may evolve as the project develops.
 ├── pyproject.toml                         # Project metadata, dependencies, and tooling configuration
 └── README.md                              # Project overview, architecture, setup, and usage documentation
 ```
-## Generation Evaluation Results
+## Evaluation Results
 
-Generation quality was evaluated using two RAGAS metrics:
+The evaluation compares two generation models across three retrieval
+strategies using the same 30-question dataset.
 
-- **Faithfulness:** Measures whether the claims made in a generated answer are supported by the retrieved context.
-- **Answer Relevancy:** Measures how relevant the generated answer is to the original question.
+Each model/retrieval-mode combination contains 30 evaluated questions,
+resulting in 180 generation and evaluation cases.
 
-The experiment evaluated two Ollama models across three retrieval configurations using the same 30-question evaluation dataset.
+Four RAGAS metrics were used:
 
-### Results
+- Faithfulness
+- Context Precision
+- Context Recall
+- Answer Relevancy
 
-| Retrieval Mode | Model | Faithfulness | Answer Relevancy |
-| :--- | :--- | :---: | :---: |
-| Vector Only | `gpt-oss:20b` | 0.6742 | 0.7964 |
-| Vector Only | `qwen3:14b` | 0.7348 | 0.8365 |
-| Hybrid | `gpt-oss:20b` | 0.7490 | 0.8511 |
-| Hybrid | `qwen3:14b` | 0.8129 | 0.8566 |
-| Hybrid + Reranking | `gpt-oss:20b` | 0.7978 | 0.8148 |
-| Hybrid + Reranking | `qwen3:14b` | 0.9437 | 0.8688 |
+### Results by generation model and retrieval mode
 
-### Observations
+| Generation Model | Retrieval Mode | Faithfulness | Context Precision | Context Recall | Answer Relevancy |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `gpt-oss:20b` | `vector_only` | 0.7085 | 0.6447 | 0.9671 | 0.7921 |
+| `gpt-oss:20b` | `hybrid` | 0.8060 | 0.6548 | 0.9484 | 0.8494 |
+| `gpt-oss:20b` | `hybrid_rerank` | 0.7812 | 0.6831 | 0.9933 | 0.8107 |
+| `qwen3:14b` | `vector_only` | 0.8038 | 0.6447 | 0.9671 | 0.8334 |
+| `qwen3:14b` | `hybrid` | 0.8622 | 0.6548 | 0.9484 | 0.8516 |
+| `qwen3:14b` | `hybrid_rerank` | **0.9253** | **0.6831** | **0.9933** | **0.8685** |
 
-- Hybrid retrieval improved faithfulness and answer relevancy for both generation models compared with vector-only retrieval.
-- Hybrid retrieval with reranking achieved the highest faithfulness for both models.
-- `qwen3:14b` achieved higher faithfulness and answer relevancy than `gpt-oss:20b` across all three retrieval configurations.
-- Reranking had different effects on answer relevancy across the two models: it improved `qwen3:14b`'s score but reduced `gpt-oss:20b`'s score compared with standard hybrid retrieval.
+Each row represents the average across 30 questions.
 
-These results indicate that retrieval configuration and generation model selection both influence the quality of generated answers.
+### Results by question category and retrieval mode
 
-### Evaluation Limitations
+The following results aggregate both generation models. Each
+question-category/retrieval-mode group contains 20 evaluations:
+10 questions × 2 generation models.
 
-- RAGAS metrics use an LLM-based judge and should be interpreted as evaluation estimates rather than definitive measures of factual correctness. In particular, faithfulness scores can be affected by the judge's ability to identify and verify claims against retrieved evidence.
-- The experiment uses a 30-question evaluation dataset, so these results are descriptive and should not be treated as statistically conclusive.
+| Question Category | Retrieval Mode | Faithfulness | Context Precision | Context Recall | Answer Relevancy |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `exact_term` | `vector_only` | 0.7091 | 0.5272 | 0.9500 | 0.7798 |
+| `exact_term` | `hybrid` | 0.8604 | 0.7131 | 0.9167 | 0.8694 |
+| `exact_term` | `hybrid_rerank` | 0.8649 | 0.7548 | 1.0000 | 0.8808 |
+| `semantic` | `vector_only` | 0.7077 | 0.7326 | 0.9800 | 0.7657 |
+| `semantic` | `hybrid` | 0.7868 | 0.6202 | 1.0000 | 0.7822 |
+| `semantic` | `hybrid_rerank` | 0.7650 | 0.6351 | 0.9800 | 0.7348 |
+| `multi_chunk` | `vector_only` | 0.8517 | 0.6743 | 0.9714 | 0.8928 |
+| `multi_chunk` | `hybrid` | 0.8549 | 0.6310 | 0.9286 | 0.8999 |
+| `multi_chunk` | `hybrid_rerank` | **0.9298** | 0.6596 | **1.0000** | **0.9032** |
+
+### Overall observations
+
+#### 1. Generation model comparison
+
+`qwen3:14b` achieved higher Faithfulness and Answer Relevancy
+than `gpt-oss:20b` across all three retrieval configurations.
+
+The largest Faithfulness difference occurred with hybrid retrieval
+and reranking:
+
+- `qwen3:14b`: 0.9253
+- `gpt-oss:20b`: 0.7812
+
+This suggests that generation model selection has a substantial
+effect on answer quality, even when the retrieval configuration
+is held constant.
+
+#### 2. Hybrid retrieval compared with vector-only retrieval
+
+Hybrid retrieval improved Faithfulness and Answer Relevancy for
+both generation models.
+
+For `gpt-oss:20b`:
+
+- Faithfulness increased from 0.7085 to 0.8060.
+- Answer Relevancy increased from 0.7921 to 0.8494.
+
+For `qwen3:14b`:
+
+- Faithfulness increased from 0.8038 to 0.8622.
+- Answer Relevancy increased from 0.8334 to 0.8516.
+
+However, Context Recall decreased slightly from 0.9671 to 0.9484.
+
+This indicates that combining keyword and vector retrieval did
+not improve every retrieval metric in this experiment.
+
+#### 3. Hybrid retrieval with reranking
+
+Hybrid retrieval with cross-encoder reranking achieved the
+highest Context Precision and Context Recall across the three
+retrieval modes:
+
+- Context Precision: 0.6831
+- Context Recall: 0.9933
+
+These scores were shared across both generation models because
+the same question, reference answer, and retrieved contexts were
+used for the retrieval evaluation.
+
+Reranking also produced the highest Faithfulness and Answer
+Relevancy for `qwen3:14b`:
+
+- Faithfulness: 0.9253
+- Answer Relevancy: 0.8685
+
+However, reranking did not improve every generation metric for
+`gpt-oss:20b`. Its Faithfulness and Answer Relevancy were lower
+than those obtained with standard hybrid retrieval.
+
+This demonstrates that an improvement in retrieval metrics does
+not necessarily translate into an improvement in every
+generation-quality metric.
+
+#### 4. Exact-term questions
+
+Hybrid retrieval with reranking performed best for exact-term
+questions across all four metrics:
+
+- Faithfulness: 0.8649
+- Context Precision: 0.7548
+- Context Recall: 1.0000
+- Answer Relevancy: 0.8808
+
+Vector-only retrieval had notably lower Context Precision
+(0.5272), suggesting that combining keyword retrieval with
+semantic retrieval was useful for questions involving specific
+terms and phrases.
+
+#### 5. Semantic questions
+
+Semantic questions showed a different pattern.
+
+Vector-only retrieval achieved the highest Context Precision
+(0.7326), while standard hybrid retrieval achieved the highest
+Faithfulness (0.7868), Context Recall (1.0000), and Answer
+Relevancy (0.7822).
+
+Reranking did not improve these metrics over standard hybrid
+retrieval for this question category.
+
+This suggests that the effectiveness of a retrieval strategy
+depends on the nature of the question and the information being
+retrieved.
+
+#### 6. Multi-chunk questions
+
+Hybrid retrieval with reranking performed particularly well
+for multi-chunk questions:
+
+- Faithfulness: 0.9298
+- Context Recall: 1.0000
+- Answer Relevancy: 0.9032
+
+Vector-only retrieval achieved slightly higher Context Precision
+(0.6743 compared with 0.6596).
+
+The results suggest that reranking helped the system retrieve
+and use information distributed across multiple chunks, although
+it did not achieve the highest precision for this category.
+
+### Evaluation limitations
+
+- The evaluation dataset contains 30 questions. The results are
+  useful for comparing configurations on this dataset, but they
+  are not statistically conclusive or representative of every
+  document collection.
+- RAGAS metrics depend on an LLM judge and should be interpreted
+  as evaluation estimates rather than definitive measures of
+  factual correctness.
+- Different judge models, prompts, and inference configurations
+  may produce different scores.
+- Average scores can hide individual failures. Important findings
+  should be investigated using individual questions, generated
+  answers, retrieved contexts, and judge outputs.
+
+## Evaluation Debugging and Improvements
+
+During the evaluation process, several issues were identified
+that affected the reliability and execution of the RAGAS pipeline.
+
+### 1. Investigating inconsistent retrieval evaluation scores
+
+During the initial evaluation, Context Precision and Context Recall
+sometimes produced different scores for the same question across
+different generation-model groups.
+
+This was unexpected because the retrieval evaluation inputs were
+identical:
+
+- Same question.
+- Same reference answer.
+- Same retrieved context chunks.
+- Same chunk ordering.
+
+The generated answers differed, but Context Precision and
+Context Recall evaluate the retrieved context against the
+question and reference answer rather than the generated answer.
+
+To investigate the discrepancy, repeated evaluations were
+performed on the same samples.
+
+The investigation showed that the judge model's outputs were
+not always consistent across repeated evaluations.
+
+### 2. Identifying repetitive judge generation
+
+The next step was to inspect the judge model's raw output before
+it was parsed into the structured format expected by RAGAS.
+
+This revealed repetitive generation behavior: the judge sometimes
+repeated phrases and sentences multiple times within a response.
+
+This repetition increased output length and contributed to
+structured-output parsing failures and context/token-related
+errors.
+
+This behavior is commonly described as repetition degeneration
+or repetitive generation.
+
+### 3. Reducing repetitive generation with frequency penalty
+
+The judge configuration was adjusted by introducing a
+frequency penalty of `0.3`, while retaining a temperature of
+`0.0`.
+
+The frequency penalty discourages the model from repeatedly
+generating tokens that have already appeared in its output.
+
+After this change, the observed judge outputs became more stable
+and the repetitive-output problem was reduced.
+
+This was an empirical configuration improvement rather than
+proof that frequency penalty alone eliminates all judge
+inconsistency.
+
+The final judge configuration also used:
+
+- A 32K context window.
+- An 8192-token maximum output limit.
+- Instructor structured output using `MD_JSON`.
+
+### 4. Handling Ollama evaluation concurrency
+
+Another issue appeared when evaluating multiple samples concurrently.
+
+The evaluation runner used `asyncio.gather()` to schedule multiple
+sample evaluations. Each sample required four metric evaluations,
+which resulted in multiple judge requests being sent to Ollama.
+
+Unlike a hosted inference service with substantial parallel
+serving capacity, the local Ollama setup could become a bottleneck
+when several judge requests were submitted concurrently.
+
+This led to request delays and connection errors.
+
+The evaluation pipeline was adjusted to use an
+`asyncio.Semaphore(1)` around sample evaluation.
+
+This allowed the runner to retain its asynchronous structure
+while serializing sample evaluations, limiting concurrent judge
+work to one sample at a time.
+
+After this change, the evaluation ran more reliably without
+the same concurrency-related timeouts.
+
+### 5. Outcome
+
+The debugging process improved the reliability of the evaluation
+workflow through:
+
+- Inspecting raw judge outputs instead of relying only on
+  parser exceptions.
+- Reducing repetitive generation with a frequency penalty.
+- Increasing the configured context and output-token limits.
+- Limiting concurrent judge evaluations when using local Ollama.
+- Re-running the evaluation against the existing generation
+  results rather than regenerating all answers.
+
+In the subsequent evaluation, Context Precision and Context Recall
+aggregates were consistent across generation models for each
+retrieval mode, as expected when the retrieval inputs were
+identical.
+
+This investigation highlighted an important consideration:
+evaluation scores are influenced not only by the RAG pipeline
+being measured, but also by the reliability and behavior of the
+evaluation model itself.
 
 ## Design notes
 
@@ -583,8 +1088,6 @@ These results indicate that retrieval configuration and generation model selecti
 
 ## Roadmap
 
-- Add a command-line interface for running generation, evaluation,
-  recovery and reporting workflows.
 - Expand the evaluation dataset and add more varied documents and
   question types.
 - Explore configurable chunk size and overlap.
