@@ -39,7 +39,7 @@ def filter_and_map_ragas_sample(g_result :list[dict])->list[dict]:
         {key_map.get(k,k):v  for k,v in item.items() } for item in g_result if  item["status"] == "success" 
     ] 
     if not filtered_non_successful_status:
-        raise ValueError("No single record with status as success")
+        raise ValueError("No single record with status as failed")
     return filtered_non_successful_status
 
 def build_ragas_input_dataset(mapped_gen_pipeline_result:list[dict])->EvaluationDataset:
