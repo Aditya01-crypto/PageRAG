@@ -2,8 +2,11 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from  matplotlib.colors import to_hex
 import pandas as pd
+from rich.table import Table
+from rich.console import Console
 
-
+MODEL_KEY='model'
+QUESTIONTYPE_KEY = 'question_type'
 def generate_color_map(attribute:list[str],custom_colors:list|None = None,cmap_name:str="tab10"):
     if custom_colors:
         if len(custom_colors)<len(attribute):
@@ -22,6 +25,71 @@ def generate_color_map(attribute:list[str],custom_colors:list|None = None,cmap_n
         for i,model in enumerate(attribute)
     }
 
+def plot_table(data:pd.DataFrame)->Console:
+    table = Table(title="Average Metric Table")
+    for col in data.columns:
+        table.add_column(col,style='cyan')
+
+    for row in data.itertuples(index= False):
+        table.add_row(*[str(val) for val in row])
+
+    console = Console(record=True)
+    console.print(table)
+    return  console
+
+def plot_experiment_comparison_table(comparison_frame:pd.DataFrame,config_diff:list)->Console:
+    
+    if not config_diff :
+        raise ValueError("Experiment Configuration Difference not Specified ")
+
+    table = Table(title="Base Experiment vs Candidate Experiment")
+    visible_columns=[]
+
+    if MODEL_KEY in set(comparison_frame.columns):
+        visible_columns.append(MODEL_KEY)
+        firstcol = MODEL_KEY
+    elif QUESTIONTYPE_KEY in set(comparison_frame.columns):
+        visible_columns.append(QUESTIONTYPE_KEY)
+        firstcol = QUESTIONTYPE_KEY 
+
+    visible_columns.extend(['mode','metric','base_score','cand_score','diff'])
+
+    console = Console(record=True,force_terminal=True,color_system="truecolor")
+
+    for col in  visible_columns:
+        justify= "right" if col in ['base_score','cand_score','diff'] else 'left' 
+        table.add_column(col,justify=justify)
+    for row in comparison_frame.itertuples():
+        diff_str = f"{row.diff:+.4f}"
+        if row.is_better:
+            colored_diff = f"[#2ecc71]{diff_str}[/#2ecc71]"
+        elif row.diff == 0:
+            colored_diff = f"[dim]{diff_str}[/dim]"
+        else:
+            colored_diff = f"[red]{diff_str}[/red]"
+        if firstcol == QUESTIONTYPE_KEY:
+            table.add_row(
+                str(row.question_type),
+                str(row.mode),
+                str(row.metric),
+                f"{row.base_score:.4f}",
+                f"{row.cand_score:.4f}",
+                colored_diff
+            )
+        else:
+            table.add_row(
+                str(row.model),
+                str(row.mode),
+                str(row.metric),
+                f"{row.base_score:.4f}",
+                f"{row.cand_score:.4f}",
+                colored_diff 
+            )
+            
+    console.print(f"[cyan]Candidate Experiment's Config Difference Compared to Base Experiment's Config\n{config_diff}[/cyan]")
+    console.print(table)
+    return console
+        
 
 
 def plot_model_comparison(model_mode_score:pd.DataFrame,color_map:dict):
