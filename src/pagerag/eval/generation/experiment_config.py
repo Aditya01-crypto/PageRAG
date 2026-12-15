@@ -48,7 +48,7 @@ class EvalConfig(BaseModel):
 
 class GenerationConfig(BaseModel):
     model_config = ConfigDict(validate_assignment=True,extra="forbid")
-    top_k:int = Field(ge=5)
+    top_k:int = Field(ge=2)
     fetch_k: int = Field(gt=0)
     token_limit:int = Field(default=2000,ge=500)
 
