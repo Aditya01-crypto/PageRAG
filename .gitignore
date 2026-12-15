@@ -19,3 +19,6 @@ screenshots/
 
 result.txt
 src/pagerag/eval/result
+rag_test_pdfs
+open_ragbench_data
+my_rag_eval_dataset.json

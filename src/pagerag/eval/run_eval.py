@@ -7,7 +7,7 @@ from pagerag.eval.generation.experiment_manager import create_experiment_dir
 from pagerag.eval.generation.experiment_config import ExperimentConfig,get_experiment_config,EvalConfig
 from pathlib import Path
 from pagerag.eval.recovery_utils import load_recovery_config,MissingExperimentDirectory,get_previous_evaluation_result_path,get_previous_generation_result_path
-from pagerag.eval.reporting.report_generation import generate_report
+from pagerag.eval.reporting.report_generation import generate_report,compare_experiment
 from rich.console import Console
 import asyncio
 from typing import Literal,cast
@@ -127,6 +127,26 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="When used with --report, generate the report without opening/displaying it.",
     )
+
+    # for experiment comparison
+    parser.add_argument(
+        "--base-dir",
+        type=Path,
+        default=None,
+        help="Path to the baseline results directory"
+    )
+    parser.add_argument(
+        "--cand-dir",
+        type= Path,
+        default=None,
+        help="Path to the candidate results directory to evaluate"
+    )
+    parser.add_argument(
+        '--cmp',
+        action="store_true",
+        help="Compare candidate experiment metrics against the baseline experiment"
+    )
+
     return parser
 
 def cli_entrypoint() -> None:
@@ -141,7 +161,15 @@ def cli_entrypoint() -> None:
 
             generate_report(exp_dir=report_dir, show=not args.no_show)
             return
-
+        elif args.cmp:
+            if not args.base_dir:
+                raise ValueError("Comparing Experiment results require base directory, specify it via --base-dir")
+            if not args.cand_dir:
+                raise ValueError("Comparing Experiment results requires candidate directory to compare with , specify it via --cand-dir")
+            base_dir = args.base_dir
+            cand_dir = args.cand_dir
+            compare_experiment(base_dir=base_dir,candidate_dir=cand_dir)
+            return
         pipeline_stage = cast(PipelineStage | None, args.pipeline)
         asyncio.run(
             main(

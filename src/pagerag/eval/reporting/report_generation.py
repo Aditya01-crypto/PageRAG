@@ -76,14 +76,14 @@ def generate_report(exp_dir:Path|str,show:bool=False)->None:
     print(f"report summary saved at {report_summary_path} ")
 
 
-def compare_experiment(exp_dir1:Path|str,exp_dir2:Path|str,lower_is_better:list=["latency","error_rate"]):
-    exp_dir1,exp_dir2 = Path(exp_dir1),Path(exp_dir2)
+def compare_experiment(base_dir:Path|str,candidate_dir:Path|str,lower_is_better:list=["latency","error_rate"]):
+    base_dir,candidate_dir = Path(base_dir),Path(candidate_dir)
     
-    if not (exp_dir1.is_dir() and exp_dir1.is_dir()):
-        raise ValueError(f"Given experiment directory for comparison doesn't exist\n,given \nbase_directory:{exp_dir1}\ncandidate_directory:{exp_dir2}")
+    if not (base_dir.is_dir() and base_dir.is_dir()):
+        raise ValueError(f"Given experiment directory for comparison doesn't exist\n,given \nbase_directory:{base_dir}\ncandidate_directory:{candidate_dir}")
 
-    config1,score1 = load_config_and_score(exp_dir=exp_dir1)
-    config2,score2 = load_config_and_score(exp_dir=exp_dir2)
+    config1,score1 = load_config_and_score(exp_dir=base_dir)
+    config2,score2 = load_config_and_score(exp_dir=candidate_dir)
 
     exp1_score_column = set(score1.columns)
     exp2_score_column = set(score2.columns)
@@ -109,15 +109,14 @@ def compare_experiment(exp_dir1:Path|str,exp_dir2:Path|str,lower_is_better:list=
 
     comparison_data_questiontype = get_experiment_comparison_data(base_byquestiontype_mode,candidate_byquestiontype_mode,keys=['question_type','mode'],lower_better=lower_is_better)
 
-    comparison_dir = exp_dir2/"comparison_result"
+    comparison_dir = candidate_dir/"comparison_result"
     comparison_dir.mkdir(exist_ok=True)
 
-    save_name = f"{exp_dir1.name}Vs{exp_dir2.name}"
+    save_name = f"{base_dir.name}Vs{candidate_dir.name}"
     console = plot_experiment_comparison_table(comparison_data_model,config_diff=config_diff)
     console.save_svg(comparison_dir/f"{save_name}_mm.svg",title="Base Experiment vs Candidate Experiment by Model_mode")
     console = plot_experiment_comparison_table(comparison_data_questiontype,config_diff=config_diff)
     console.save_svg(comparison_dir/f"{save_name}_qtm.svg",title="Base Experiment vs Candidate Experiment by QuestionType_mode")
 
-if __name__ == "__main__":
-    compare_experiment(exp_dir1='src/pagerag/eval/result/experiment_1',exp_dir2='src/pagerag/eval/result/experiment_2',)
+
     
