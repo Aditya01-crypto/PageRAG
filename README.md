@@ -40,7 +40,7 @@ retrieval and answer quality.
   - [Experiment Configuration](#3-experiment-configuration)
   - [Customizing the Experiment](#customizing-the-experiment)
   - [Evaluation Execution](#4-evaluation-execution)
- 
+- [Experiment Comparison](#experiment-comparison)
 - [Setup](#setup)
 - [Project Structure](#project-structure)
 - [Evaluation Results](#evaluation-results)
@@ -628,6 +628,56 @@ The judge model is a custom Ollama model created from
 
 See [Reproducing the evaluation](#reproducing-the-evaluation)
 for model download and setup instructions.
+
+## Experiment Comparison
+
+PageRAG supports comparing the evaluation results of two experiments to analyze the impact of configuration changes on RAGAS metrics.
+
+The comparison module evaluates a candidate experiment against a baseline experiment, identifying positive and negative changes across different question types, retrieval modes, and models.
+
+### CLI Arguments
+
+| Argument | Description |
+| :--- | :--- |
+| `--cmp` | Enables comparison mode between two experiments. |
+| `--base-dir` | Path to the baseline experiment's results directory. |
+| `--cand-dir` | Path to the candidate experiment's results directory. |
+
+### Usage
+
+```bash
+python uv run eval-rag --cmp \
+    --base-dir path/to/base_experiment \
+    --cand-dir path/to/candidate_experiment
+```
+
+### Comparison Output
+
+When comparison mode is enabled, PageRAG:
+
+1. Loads the evaluation results from both experiment directories.
+2. Identifies configuration differences between the baseline and candidate experiments.
+3. Compares RAGAS metrics to identify improvements and regressions.
+4. Generates visual comparisons across:
+   - Question Type × Retrieval Mode
+   - Model × Retrieval Mode
+5. Saves the generated SVG visualizations in a `comparison_result/` directory inside the candidate experiment directory.
+
+#### Output Structure
+
+```text
+candidate_experiment/
+│
+├── config.json
+├── generation_result.jsonl
+├── score.jsonl
+│
+└── comparison_result/
+    ├── base_expVscandidate_exp_mm.svg  #Groupby Model Mode 
+    └── base_expVscandidate_exp_qtm.svg #Groupby QuestionType Mode
+```
+
+This makes it easier to evaluate the impact of individual configuration changes and systematically compare different RAG experiment configurations.
 
 ## Setup
 
