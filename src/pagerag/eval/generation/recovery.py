@@ -14,7 +14,7 @@ async def recover_failed_results(gen_result_path:Path,exp_config:ExperimentConfi
     gen_result = load_result(gen_result_path)
     gen_config = exp_config.generation_config.model_dump()
     required_keys_for_query = {"question","provider","model","mode"}
-    failed_results :list[dict] = [r for r in gen_result if r["status"]!='success' and gen_unique_key in r]
+    failed_results :list[dict] = [r for r in gen_result if (r["status"]!='success' or (r["generated_answer"]).strip()=="") and gen_unique_key in r]
     if not failed_results:
         print("No Failed Results found")
         return
