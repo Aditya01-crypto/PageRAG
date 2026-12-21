@@ -3,7 +3,7 @@ modes: ["vector_only", "hybrid", "hybrid_rerank"]
 models: ["gpt-oss:20b","qwen3:14b"]
 gen:
   top_k: 8
-  fetch_k: 20
+  fetch_k: 30
   token_limit: 2000
 eval:
   provider: "ollama"
