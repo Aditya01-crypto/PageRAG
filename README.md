@@ -210,16 +210,21 @@ configuration.
 
 ### Example requests
 
-Upload a document:
+Upload a PDF document:
 
 ```bash
-curl -F "file=@Attention.pdf" http://127.0.0.1:8000/documents/upload
+curl -X POST http://127.0.0.1:8000/documents/upload \
+  -H "X-API-Key: your-generated-api-key" \
+  -F "file=@Attention.pdf"
 ```
 
-Ask a question:
+### Ask a Question
+
+Send a question to the RAG pipeline:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/query/ \
+  -H "X-API-Key: your-generated-api-key" \
   -H "Content-Type: application/json" \
   -d '{
     "query": "What is the feed-forward inner-layer dimension?",
@@ -228,6 +233,7 @@ curl -X POST http://127.0.0.1:8000/query/ \
     "mode": "hybrid_rerank"
   }'
 ```
+
 
 A response contains the generated answer, source information, and the
 original question. The precise response schema is defined in the
@@ -446,26 +452,60 @@ Application settings are managed with Pydantic Settings. Values can be
 supplied through environment variables or a `.env` file in the project
 root.
 
-The settings class uses the following configuration:
+PageRAG uses environment variables for application settings, API authentication, and LLM provider configuration.
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `GEMINI_API_KEY` | `None` | API key used when calling Gemini. |
-| `OPENAI_API_KEY` | `None` | API key used when calling OpenAI. |
-| `DEBUG` | `False` | Enables or disables application debug behavior. |
-| `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | Ollama OpenAI-compatible API base URL. |
-| `GEMINI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | Gemini OpenAI-compatible API base URL. |
+Create a `.env` file in the project root using the provided example:
 
-Create a `.env` file in the project root when using providers that
-require API keys:
+```bash
+cp .env.example .env
+```
+
+### Environment Variables
+
+| Variable | Default | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `PAGE_RAG_API_KEY` | `None` | Yes | API key used to authenticate incoming requests. |
+| `DEBUG` | `False` | No | Enables or disables application debug behavior. |
+| `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | No | Ollama OpenAI-compatible API base URL. |
+| `GEMINI_API_KEY` | `None` | No | API key used when calling Google Gemini. |
+| `GEMINI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | No | Gemini OpenAI-compatible API base URL. |
+| `OPENAI_API_KEY` | `None` | No | API key used when calling OpenAI. |
+
+### API Key Generation
+
+PageRAG uses API-key authentication to protect its document and query endpoints.
+
+Generate a secure API key using the provided script:
+
+```bash
+uv run python scripts/generate_api_key.py
+```
+
+Copy the generated key into your `.env` file:
 
 ```dotenv
-GEMINI_API_KEY=
-OPENAI_API_KEY=
-DEBUG=False
-OLLAMA_BASE_URL=http://localhost:11434/v1
-GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+PAGE_RAG_API_KEY=your-generated-api-key
 ```
+
+### Authentication
+
+All protected API endpoints require an API key passed through the `X-API-Key` HTTP header.
+
+Example request:
+
+```bash
+curl -X GET "http://localhost:8000/your-endpoint" \
+  -H "X-API-Key: your-generated-api-key"
+```
+
+Requests with a missing or invalid API key receive an HTTP `401 Unauthorized` response.
+
+### Security Notes
+
+- Keep your `.env` file private and never commit it to version control.
+- Never expose your API key in client-side applications or public repositories.
+- Configure only the LLM provider credentials you intend to use.
+
 
 Leave an API key empty if that provider is not being used. Do not commit
 `.env` or real API keys to version control.
@@ -646,7 +686,7 @@ The comparison module evaluates a candidate experiment against a baseline experi
 ### Usage
 
 ```bash
-python uv run eval-rag --cmp \
+uv run eval-rag --cmp \
     --base-dir path/to/base_experiment \
     --cand-dir path/to/candidate_experiment
 ```
@@ -787,8 +827,12 @@ filenames may evolve as the project develops.
 │       │
 │       └── main.py                        # FastAPI application entry point and lifespan setup
 │
+├── scripts/
+│    └── generate_api_key.py               # Generate a secure API key for application authentication
+│     
 ├── pyproject.toml                         # Project metadata, dependencies, and tooling configuration
-└── README.md                              # Project overview, architecture, setup, and usage documentation
+├── README.md                              # Project overview, architecture, setup, and usage documentation
+└── .env.example
 ```
 ## Evaluation Results
 
@@ -1126,7 +1170,6 @@ evaluation model itself.
   corpus grows.
 - PDFs are extracted as text; scanned PDFs require OCR, which is not
   currently included.
-- The API does not currently provide authentication.
 - Chroma uses a synchronous client, with blocking operations moved to
   worker threads where needed.
 - The evaluation dataset is currently small (30 questions). Its
@@ -1136,10 +1179,17 @@ evaluation model itself.
   noise. Important findings should be checked against individual
   questions and retrieved contexts.
 
+## Incoming
+
+- Embedding Model Aware Chunking Implementation.
+- Parent Child Chunking strategy. 
+- Evaluation on 200 question golden eval set on the best model , mode configuration found from previous 30 question eval set.
+
+
 ## Roadmap
 
 - Expand the evaluation dataset and add more varied documents and
   question types.
 - Explore configurable chunk size and overlap.
 - Add OCR support for scanned PDFs.
-- Add API authentication.
+

@@ -15,7 +15,7 @@ def cleanup_after(path:Path):
         yield path
     finally:
         path.unlink(missing_ok=True)
-router = APIRouter(prefix='/documents',tags=['documents'])
+document_router = APIRouter(prefix='/documents',tags=['documents'])
 UPLOAD_DIR.mkdir(exist_ok=True,parents=True)
 
 async def file_validation(file:UploadFile):
@@ -35,7 +35,7 @@ async def file_validation(file:UploadFile):
     await file.seek(0)
     return  filename.name # input sanitation against '../../evil.pdf' or absolute path from user ends 
 
-@router.post('/upload')
+@document_router.post('/upload')
 async def upload_document(request:Request,file:UploadFile=File(...)):
     filename = await file_validation(file)
     collection = request.app.state.collection
@@ -51,7 +51,7 @@ async def upload_document(request:Request,file:UploadFile=File(...)):
     else:
         raise HTTPException(400,"File has no extractable content!")
 
-@router.get('/')
+@document_router.get('/')
 def show_documents(request:Request,skip:int=0,limit:int=10):
     collection = request.app.state.collection
     result = list_document(collection) 
@@ -60,7 +60,7 @@ def show_documents(request:Request,skip:int=0,limit:int=10):
             return result[skip:limit+skip]
     return[] 
 
-@router.delete('/{doc_name}')
+@document_router.delete('/{doc_name}')
 def remove_document(request:Request,doc_name:str):
     collection = request.app.state.collection
     result=delete_document(collection,doc_name)

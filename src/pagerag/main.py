@@ -1,10 +1,11 @@
-from fastapi import FastAPI,Request
-from pagerag.routers.documents import router
+from fastapi import FastAPI,APIRouter,Depends
+from pagerag.routers.documents import document_router
 from pagerag.core.config import settings
 import uvicorn
 from contextlib import asynccontextmanager
 from pagerag.routers.query import query_router
 from pagerag.core.resources import get_all_resources
+from pagerag.core.security import verify_api_keys
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -15,8 +16,12 @@ async def lifespan(app:FastAPI):
         yield
 
 app = FastAPI(lifespan=lifespan)
-app.include_router(router)
-app.include_router(query_router)
+protected_routers = APIRouter(dependencies=[Depends(verify_api_keys)])
+protected_routers.include_router(document_router)
+protected_routers.include_router(query_router)
+
+app.include_router(protected_routers)
+
 
 reload = settings.DEBUG
 
