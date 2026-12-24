@@ -16,13 +16,18 @@ def require_strategy(expected:ChunkStrategy):
         def wrapper(self,*args,**kwargs):
             if self.strategy != expected:
                 raise ValueError(f"{func.__name__} is not allowed when strategy = {self.strategy}.\nExpected strategy='{expected}'")
-            return func(*args,**kwargs)
+            return func(self,*args,**kwargs)
         return wrapper
     return decorator
 
 class Chunker:
+
     def __init__(self,strategy:ChunkStrategy) -> None:
         self.strategy= strategy
+
+    def info(self)->tuple[str,int,int]:
+        '''Provides chunk and overlap value as a tuple'''
+        return (self.strategy,self.chunk_size,self.overlap_size)
 
     @require_strategy('word_based')
     def word_based_chunk(self,text:str,chunk_size:int,overlap_size:int):
@@ -40,18 +45,14 @@ class Chunker:
             return 
 
         step = self.chunk_size - self.overlap_size
-        emitted = False
-        for start in range(0,len(words),step):
-            window = words[start:start+self.chunk_size]
-            if emitted and len(window)<= self.chunk_size:
-                break
-            yield window
-            emitted = True
+        for start in range(0, len(words), step):
+            window = words[start : start + self.chunk_size]
+            yield " ".join(window)
             if start + self.chunk_size >= len(words):
                 break
 
     @require_strategy("model_aware_recursive") 
-    def model_aware_recursive_chunk(self,text:str,model:SentenceTransformer,headroom_tokens:int=30,overlap_ratio:float=0.15):
+    def model_aware_recursive_chunk(self,text:str,model:SentenceTransformer,headroom_tokens:int=30,overlap_ratio:float=0.15)->list[str]:
         if model is None:
             raise ValueError("model parameter is required for model aware recursive")
         if not(0.0<= overlap_ratio<=1.0):
@@ -69,34 +70,22 @@ class Chunker:
         return self.splitter.split_text(text)
             
 
-
-
-    def get_count(self,chunk:list[str]):
-        ''' A utility function that returns word_count:char_count for 
-            given chunk'''
-        
-        word_count=len(chunk)
-        char_count=len("".join(chunk))
-
-        return (word_count,char_count)
-
-    def build_document_result(filename:str,file_type:str,text,chunk_size,overlap)->DocumentResult:
+    def build_document_result(self,filename:str,file_type:str,text,*args,**kwargs)->DocumentResult:
         if text and  isinstance(text,str):
-            chunks_generator=chunk_text(text,chunk_size,overlap)
-            total_char_count,total_word_count=0,0
+            if self.strategy == "word_based":
+                processed_chunks=self.word_based_chunk(text=text,*args,**kwargs)
+            if self.strategy == "model_aware_recursive":
+                processed_chunks = self.model_aware_recursive_chunk(text=text,*args,**kwargs)
+
             chunks,now=[],datetime.now()
 
-            for idx, chunk in enumerate(chunks_generator):
-                word_count,char_count=get_count(chunk)
-
-                total_char_count+=char_count
-                total_word_count+=word_count
-                chunk_obj=Chunk(chunk_id=f"{filename}_chunk_{idx}",text=chunk,word_count=word_count,char_count=char_count)
-
+            for idx, chunk in enumerate(processed_chunks):
+                chunk_obj=Chunk(chunk_id=f"{filename}_chunk_{idx}",text=chunk)
                 chunks.append(chunk_obj)
                 
 
-            return DocumentResult(filename=filename,file_type=file_type,total_chars=total_char_count,total_words=total_word_count,chunks=chunks,processed_at=now)
+            return DocumentResult(filename=filename,file_type=file_type,chunks=chunks,processed_at=now)
         else:
             now=datetime.now()
-            return DocumentResult(filename=filename,file_type=file_type,total_chars=0,total_words=0,chunks=[],processed_at=now,error=f"Couldn't extract content from {filename},Reason: {str(text)}")
+            return DocumentResult(filename=filename,file_type=file_type,chunks=[],processed_at=now,error=f"Couldn't extract content from {filename},Reason: {str(text)}")
+

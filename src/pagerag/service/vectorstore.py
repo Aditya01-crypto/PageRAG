@@ -1,8 +1,8 @@
 from pathlib import Path
 from pagerag.service.extract import get_file_content
-from pagerag.service.chunker import build_document_result
+from pagerag.service.chunker import Chunker,ChunkStrategy
 from pagerag.core.schemas import Chunk,CollectionData,DocumentResponse,Hit
-from pagerag.generation.embeddings import embed_text
+from pagerag.generation.embeddings import embed_text, model
 from chromadb import Collection
 import asyncio
 
@@ -15,18 +15,21 @@ def process_chunks(filename:str,chunks:list[Chunk]):
     for i, chunk in enumerate(chunks):
         cid = chunk.chunk_id
         ids.append(cid)
-        chunk_text = " ".join(chunk.text)
+        chunk_text = chunk.text
         embeddings.append(embed_text(chunk_text))
         documents.append(chunk_text)
         mdata= {"source":filename,"chunk_index":i}
         metadatas.append(mdata)
+
     return CollectionData(ids=ids,embeddings=embeddings,documents=documents,mdata=metadatas)
 
-def _ingest(collection, filename: str, filetype: str, file_data: str) -> int:
-    result = build_document_result(
-        filename=filename, file_type=filetype, text=file_data,
-        chunk_size=165, overlap=33,
+def _ingest(collection, filename: str, filetype: str, file_data: str,strategy:ChunkStrategy="model_aware_recursive") -> int:
+    chunker = Chunker(strategy)
+
+    result = chunker.build_document_result(
+        filename=filename, file_type=filetype, text=file_data,model=model
     )
+
     chunks = result.chunks
     data = process_chunks(filename, chunks)
     collection.delete(where={'source':filename})
