@@ -11,9 +11,7 @@ LLMProvider :TypeAlias = Literal["ollama","gemini","openai"]
 LLMMode : TypeAlias =Literal["vector_only","hybrid","hybrid_rerank"]
 class Chunk(BaseModel):
     chunk_id:str
-    text:list[str]
-    word_count:Annotated[int,Field(ge=0)]
-    char_count:Annotated[int,Field(ge=0)]
+    text:str
 
 class CollectionData(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -26,8 +24,6 @@ class CollectionData(BaseModel):
 class DocumentResult(BaseModel):
     filename:str
     file_type:str
-    total_chars:Annotated[int,Field(ge=0)]
-    total_words:Annotated[int,Field(ge=0)]
     chunks:list[Chunk]
     processed_at:datetime
     error:None | str=None
