@@ -93,7 +93,7 @@ def compare_experiment(base_dir:Path|str,candidate_dir:Path|str,lower_is_better:
 
     config_diff = get_experiment_config_diff(config1,config2)
     if not config_diff :
-        raise ValueError("No configuration difference between experiments. Thus no pointing in comparining evalution result for given experiment directories")
+        print ("WARNING: No configuration difference found between given experiments.\n")
 
     base_score = filter_successful_score(score1)
     candidate_score = filter_successful_score(score2)

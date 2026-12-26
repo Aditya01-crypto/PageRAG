@@ -40,7 +40,7 @@ def plot_table(data:pd.DataFrame)->Console:
 def plot_experiment_comparison_table(comparison_frame:pd.DataFrame,config_diff:list)->Console:
     
     if not config_diff :
-        raise ValueError("Experiment Configuration Difference not Specified ")
+        print(f"No config difference found... still producing comparison results")
 
     table = Table(title="Base Experiment vs Candidate Experiment")
     visible_columns=[]

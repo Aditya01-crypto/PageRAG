@@ -77,6 +77,7 @@ async def recover_evalfailed_results(gen_result_path:Path,eval_result_path:Path,
                 raise metric_result
             else:
                 result["evaluation_status"] =  "success"
+                metric_result.pop("evaluation_error",None)
                 result.update(metric_result)
 
             final_result.append(result)
